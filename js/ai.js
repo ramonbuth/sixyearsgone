@@ -46,7 +46,7 @@ const Traffic={slots:[],t:0,
     if(v<.6&&!red){a.stuck+=dt;if(a.stuck>4&&a.ign<=0){a.ign=1.6;a.stuck=1;if(Math.random()<.5)Snd.play('horn2',c.x,c.z)}}else if(v>2)a.stuck=0;if(a.ign>0){a.ign-=dt;if(!c.boss&&!RC)vt=Math.min(vt,4.5)}
     a.wait=v<.6?(a.wait||0)+dt:0;const er=vt-v;I.th=er>.3?clamp(er*.35,.15,RC?1:.8):0;I.br=er<-.8?clamp(-er*.35,.12,1):vt<.2&&v>.05?.6:0;if(c.vf<-.3)I.th=.5},
   update(dt){const P=G.player,px=P.x,pz=P.z;this.t-=dt;if(this.t<=0){this.t=.28;let n=0;for(const c of Cars.slice()){if(c.keep||c.nf||c===P.car)continue;const d=dist2(c.x,c.z,px,pz);if(d>100&&Welt.nah(c.x,c.z)){if(c.ai)n++;continue}if(c.ai){n++;if(d>195||(c.ai.wait>14&&!G.inView(c.x,c.z)&&d>40)){c.remove();n--}}else if(c.slot){if(d>150&&!c.touched){c.slot.car=null;c.remove()}else if(d>190){c.slot.car=null;c.remove()}}else if(!c.police&&d>130&&!G.inView(c.x,c.z))c.remove()}
-      if(n+Welt.nA<this.budget()*(G.hour<5?.6:1))this.spawn(px,pz);
+      if(n+Welt.nA<this.budget()*(G.hour<5?.6:1))this.spawn(px,pz);else if(Welt.nA&&n&&n+Welt.nA>this.budget()*1.3&&Math.random()<.5){const c=Cars.find(c=>c.ai&&!c.nf&&!c.keep&&!c.police&&c!==P.car&&dist2(c.x,c.z,px,pz)>35&&!G.inView(c.x,c.z)&&!Welt.nah(c.x,c.z,24));if(c)c.remove()}
       const rad=SET.q==='niedrig'?80:120;let pk=Cars.filter(c=>c.slot).length;for(const s of this.slots){if(s.car||s.used>G.time||pk>(SET.q==='niedrig'?8:16))continue;const d=dist2(s.x,s.z,px,pz);if(d<rad&&(d>48||!G.started||!G.inView(s.x,s.z))&&(d>70||!G.inView(s.x,s.z)||!G.started)&&!Cars.some(c=>dist2(c.x,c.z,s.x,s.z)<5.5)){const t=CT[s.key];const c=new Car(G.scene,s.key,s.x,s.z,s.yaw,t.cols[s.ci%t.cols.length]);c.slot=s;s.car=c;if(s.gang)c.gang=s.gang;pk++}}}
     for(const c of Cars)if(c.ai&&!c.dead)this.drive(c,dt);else if(!c.driver&&c!==P.car){c.in.th=c.in.st=c.in.hb=0;c.in.br=0}}
 };
@@ -110,7 +110,7 @@ const Peds={t:0,budget(){return Math.round((SET.q==='niedrig'?9:SET.q==='mittel'
       else{const i=clamp(Math.floor((px+rnd(-90,90)+400)/100),0,6),j=clamp(Math.floor((pz+rnd(-90,90)+400)/100),0,7),a=cornerPos(i,j,0,0),c=cornerPos(i,j,1,1),t=Math.random();if(Math.random()<.5){x=lerp(a[0],c[0],t);z=Math.random()<.5?a[1]:c[1]}else{z=lerp(a[1],c[1],t);x=Math.random()<.5?a[0]:c[0]}}
       const d=dist2(x,z,px,pz);if(d<14||d>105||(d<62&&G.started&&G.inView(x,z)))continue;let bad=false;for(const s of near(x,z,.6))if(s.t===0?(x>s.x0-.4&&x<s.x1+.4&&z>s.z0-.4&&z<s.z1+.4):dist2(x,z,s.x,s.z)<s.r+.4)bad=true;if(bad)continue;const p=new Ped('civ',kind,x,z);p.beach=b;return p}},
   update(dt){const P=G.player;this.t-=dt;if(this.t<=0){this.t=.22;let n=0;for(const p of G.actors.slice()){if(!p.role||p.keep||p.nf)continue;const d=dist2(p.x,p.z,P.x,P.z);if(p.alive&&d>90&&Welt.nah(p.x,p.z,110)){if(p.role==='civ')n++;continue}if(p.role==='civ'){n++;if(d>125||(!p.alive&&p.deadT>16&&!G.inView(p.x,p.z))||p.deadT>45){p.remove();n--}}else if(!p.alive&&p.deadT>14&&(!G.inView(p.x,p.z)||p.deadT>40))p.remove()}
-      const b=this.budget()*(G.hour<5||G.hour>23?.55:1);if(n+Welt.nC<b)this.spawn(P.x,P.z)}
+      const b=this.budget()*(G.hour<5||G.hour>23?.55:1);if(n+Welt.nC<b)this.spawn(P.x,P.z);else if(Welt.nC&&n&&n+Welt.nC>b*1.3&&Math.random()<.5){const p=G.actors.find(p=>p.role==='civ'&&!p.keep&&!p.nf&&!p.ins&&!p.calling&&dist2(p.x,p.z,P.x,P.z)>24&&!G.inView(p.x,p.z)&&!Welt.nah(p.x,p.z,16));if(p)p.remove()}}
     for(const p of G.actors.slice())if(p.role&&!p.ins)p.update(dt)}
 };
 

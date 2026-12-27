@@ -79,9 +79,9 @@ const Welt={E:new Map(),pre:Math.random().toString(36).slice(2,8),n:0,sq:0,rm:[]
     this.E.set(d[0],a);return a},
   // Spiegel ist umgefallen: war ich es, zählt es für mich
   ko(e){if(!(G.now-(e.mT||-9)<3))return;G.stats.ko++;G.dropCash(e.x,e.z,rnd(40,90));if(e.role==='cop')G.crime(3,e,'Angriff auf Polizisten')},
-  reviere(s){if(s.length!==Gangs.T.length)return;if(!this.eig)this.eig=Object.fromEntries(Gangs.T.map(t=>[t.id,t.g]));Gangs.T.forEach((t,k)=>{const g=WREV2[s[k]];if(!g||g===t.g||t.lock>G.now)return;t.g=g;t.k=0;t.w=0;this.leeren(t);if(!t.hq&&Gangs.at(Player.x,Player.z)===t)HUD.msg('Revier '+t.n+' · '+(g==='du'?'eures':GANGS[g].name),4)})},
+  reviere(s){if(Netz.offen||s.length!==Gangs.T.length)return;if(!this.eig)this.eig=Object.fromEntries(Gangs.T.map(t=>[t.id,t.g]));Gangs.T.forEach((t,k)=>{const g=WREV2[s[k]];if(!g||g===t.g||t.lock>G.now)return;t.g=g;t.k=0;t.w=0;this.leeren(t);if(!t.hq&&Gangs.at(Player.x,Player.z)===t)HUD.msg('Revier '+t.n+' · '+(g==='du'?'eures':GANGS[g].name),4)})},
   leeren(t){for(const M of t.men||[])if(M)for(const a of M)if(!a.gone&&!a.nf&&a.alive&&a.st!=='fight')a.remove();t.men=[]},
-  gewonnen(t){if(!t||t.hq||t.g==='du')return;t.g='du';t.k=0;t.w=0;t.lock=G.now+8;this.leeren(t);HUD.msg('Deine Freunde haben '+t.n+' eingenommen.',5)},
+  gewonnen(t){if(Netz.offen||!t||t.hq||t.g==='du')return;t.g='du';t.k=0;t.w=0;t.lock=G.now+8;this.leeren(t);HUD.msg('Deine Freunde haben '+t.n+' eingenommen.',5)},
   tat(g,e){const P=Player,h=this.hier();switch(e[1]){
     case'w':if(Array.isArray(e[3]))for(const q of e[3].slice(0,12)){if(!Array.isArray(q))continue;const o=this.E.get(q[0]);if(!o||o.nf||o.gone)continue;const d=zahl(q[1],0,400);if(o.root&&o.t)G.damageCar(o,Math.min(d,80),'freund');else if(o.alive){if(g.a)G.schuetze=g.a;o.hurt(d,zahl(q[3],-3000,3000),zahl(q[4],-3000,3000),'freund',['gun','punch','car','boom'][q[2]|0]||'gun');if(o.alive&&o.role==='thug'&&!o.gang&&o.st==='guard')o.st='fight'}}break;
     case'H':if(P.alive&&G.state==='play'&&g.ins===h){const p=zahl(e[3],0,120),c=zahl(e[4],0,120);if(c&&P.car&&!P.car.netz)G.damageCar(P.car,c,'npc');if(p)G.hurtPlayer(p,zahl(e[5],-3000,3000),zahl(e[6],-3000,3000),'gun')}break;
@@ -122,9 +122,9 @@ const Welt={E:new Map(),pre:Math.random().toString(36).slice(2,8),n:0,sq:0,rm:[]
     const we=Gangs.wecken;Gangs.wecken=function(g,x,z,foe,ins){if(Netz.an)for(const a of G.actors)if(a.nf&&a.gang===g&&a.alive&&!a.ally&&!a.nur&&a.st!=='fight'&&!!a.ins===!!ins&&dist2(a.x,a.z,x,z)<28)Z.nimm(a);return we.call(this,g,x,z,foe,ins)};
     const lt=Gangs.leute;Gangs.leute=function(t,d,k){const L=lt.call(this,t,d,k);L.forEach((a,i)=>a.key=t.id+':'+k+':'+i);return L};
     const sv=Gangs.save;Gangs.save=function(){if(!Z.eig)return sv.call(this);const g=this.T.map(t=>t.g);this.T.forEach(t=>t.g=Z.eig[t.id]||t.g);try{sv.call(this)}finally{this.T.forEach((t,i)=>t.g=g[i])}};
-    const gu=Gangs.update;Gangs.update=function(dt){if(Netz.an&&Z.kopf()){this.gaT=Math.max(this.gaT??240,60);this.angriff=null}return gu.call(this,dt)};
+    const gu=Gangs.update;Gangs.update=function(dt){if(Netz.an&&!Netz.offen&&Z.kopf()){this.gaT=Math.max(this.gaT??240,60);this.angriff=null}return gu.call(this,dt)};
     const ul=Gangs.ueberfall;Gangs.ueberfall=function(){if(Netz.an&&Z.nah(P.x,P.z,150)&&Z.kopf())return;return ul.call(this)};
-    const wx=Stadt.wechsel;Stadt.wechsel=function(dt){if(Netz.an&&Z.kopf())return;return wx.call(this,dt)};
+    const wx=Stadt.wechsel;Stadt.wechsel=function(dt){if(Netz.an&&!Netz.offen&&Z.kopf())return;return wx.call(this,dt)};
     const wl=Stadt.welle;Stadt.welle=function(t,w){if(Netz.an)for(const g of Z.freunde())if(g.peer<Netz.me&&g.r&&g.r[0]===t.id&&dist2(g.x,g.z,P.x,P.z)<160){HUD.msg('Verstärkung von '+GANGS[t.g].kurz+'!',4);return}const n=G.actors.length;wl.call(this,t,w);const F=Z.freunde().filter(g=>g.a&&g.a.onFoot&&dist2(g.x,g.z,P.x,P.z)<70);if(F.length)G.actors.slice(n).forEach((a,i)=>{if(i%(F.length+1))a.foe=F[i%(F.length+1)-1].a})};
     const rv=Stadt.revier;Stadt.revier=function(dt){const t=Gangs.at(P.x,P.z),g=t&&t.g;rv.call(this,dt);if(t&&g!=='du'&&t.g==='du'){t.lock=G.now+8;if(Z.eig)Z.eig[t.id]='du'}};
     const ld=Innen.load;Innen.load=function(d){const r=ld.call(this,d);if(this.cur)this.cur.actors.forEach((a,i)=>a.key='r:'+i);return r};

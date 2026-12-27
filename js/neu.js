@@ -6,5 +6,5 @@ const Neu={v:window.SYG&&SYG.v||0,da:0,spaet:0,
     setInterval(()=>this.schau(),45000);setInterval(()=>this.zeig(),2000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.schau()});setTimeout(()=>this.schau(),4000)},
   async schau(){if(this.l)return;this.l=1;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const n=+(await r.json()).v;if(n>this.v){this.da=n;this.zeig()}}}catch(e){}this.l=0},
   zeig(){if(!this.da||Date.now()<this.spaet||this.e.classList.contains('on'))return;this.e.querySelector('span span').textContent=G.started&&Mission.cur?'Bitte neu starten, damit alle dasselbe spielen. Der laufende Auftrag beginnt dann von vorn.':'Bitte neu starten, damit alle dasselbe spielen. Dein Stand wird gespeichert.';this.e.classList.add('on');if(document.pointerLockElement)document.exitPointerLock();Snd.play('ring')},
-  start(){try{if(G.started&&!Mission.cur&&Player.alive)G.save()}catch(e){}const c=Netz.room&&Netz.code?'#raum='+encodeURIComponent(Netz.code):location.hash;location.replace(location.pathname+'?v='+this.da+c)}
+  start(){try{if(G.started&&!Mission.cur&&Player.alive)G.save()}catch(e){}const c=Netz.room&&Netz.code&&!Netz.offen?'#raum='+encodeURIComponent(Netz.code):location.hash;location.replace(location.pathname+'?v='+this.da+c)}
 };
