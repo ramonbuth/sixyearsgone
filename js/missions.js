@@ -12,7 +12,7 @@ const Mission={cur:null,step:Store.get('step',0),runs:Store.get('runs',0),people
   next(){return this.step<STORY.length?STORY[this.step]:null},
   avail(){const o=[];if(this.cur||Police.stars)return o;const n=this.next();if(n&&!n.auto&&!(n.need&&!n.need()))o.push({x:CONT[n.by].x,z:CONT[n.by].z,def:n,c:'#ffd23a',t:CONT[n.by].t,name:CONT[n.by].name});if(this.step>=2||Netz.an)for(const p of this.phones)o.push({x:p.x,z:p.z,def:KURIER,c:'#ff9a5a',t:'K',name:'Kurierauftrag',minor:1});if(this.step>=2||Netz.an)for(const q of RACES)if(this.step>=q.need||Netz.an)o.push({x:q.at[0],z:q.at[1],def:q,c:'#ff5a3a',t:'R',name:q.title,minor:1,race:1,r:3});o.push(...Mehr.jobs(),...Gangs.jobs());return o},
   markers(){return this.cur?this.cur.mk:this.avail()},
-  begin(def){if(this.cur)return;const m=this.cur={def,mk:[],own:[],obj:'',time:null,dt:0};m.it=def.run(m);m.card=1;HUD.toast(def.title,def.sub||'');Snd.play('mission');G.way=null},
+  begin(def){if(this.cur)return;const m=this.cur={def,mk:[],own:[],obj:'',time:null,dt:0};m.it=def.run(m);m.card=1;HUD.toast(def.title,(STORY.includes(def)?'Story · Kapitel '+(STORY.indexOf(def)+1)+' · ':'')+(def.sub||''),STORY.includes(def)?'story':'');Snd.play('mission');G.way=null},
   spawnPed(kind,x,z,st='guard',gun=null,hp=60){const a=new Ped('thug',kind,x,z);pushOut(a,.5);a.keep=true;a.st=st;a.gun=gun;a.hp=hp;this.cur.own.push(a);return a},
   spawnCar(key,x,z,yaw,col){for(const c of Cars.slice())if(dist2(c.x,c.z,x,z)<6&&c!==G.player.car&&!c.keep){if(c.slot)c.slot.car=null;c.remove()}const c=new Car(G.scene,key,x,z,yaw,col);c.keep=true;this.cur.own.push(c);return c},
   end(ok,why){const m=this.cur;if(!m)return;this.cur=null;for(const o of m.own)o.keep=false;for(const o of m.own)if(o.role&&!o.gone&&o.alive&&ok)o.st='guard';

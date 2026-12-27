@@ -77,7 +77,7 @@ const Reviere={akt:null,rauch:[],aus:Store.get('ausbau',{}),
   // ---------- Karte ----------
   muster(g,k){this.mu=this.mu||{};if(this.mu[k])return this.mu[k];const c=document.createElement('canvas');c.width=c.height=16;const q=c.getContext('2d');q.strokeStyle=this.farbe(k);q.lineWidth=2.6;for(const o of[-16,0,16]){q.beginPath();q.moveTo(o-2,18);q.lineTo(o+18,-2);q.stroke()}return this.mu[k]=g.createPattern(c,'repeat')},
   karte(g,X,Y,s,name){const P=Player;g.lineJoin='round';for(const t of Gangs.T){if(t.hq||!t.bl||!name&&dist2(t.cx,t.cz,P.x,P.z)>420)continue;const c=this.farbe(t.g);for(const b of t.bl){const x0=X(b[0],b[1]),y0=Y(b[0],b[1]),x1=X(b[2],b[3]),y1=Y(b[2],b[3]);g.globalAlpha=.17;g.fillStyle=c;g.fillRect(x0,y0,x1-x0,y1-y0);g.globalAlpha=t.k>0&&Math.sin(G.time*7)>0?.6:.26;g.fillStyle=this.muster(g,t.g);g.fillRect(x0,y0,x1-x0,y1-y0)}g.globalAlpha=.95;g.strokeStyle=c;g.lineWidth=name?3:2.2;g.beginPath();for(const q of t.um){g.moveTo(X(q[0],q[1]),Y(q[0],q[1]));g.lineTo(X(q[2],q[3]),Y(q[2],q[3]))}g.stroke();g.globalAlpha=1;
-      const x=X(t.cx,t.cz),y=Y(t.cx,t.cz);if(name){g.fillStyle='rgba(14,13,16,.82)';g.beginPath();g.arc(x,y,17,0,TAU);g.fill();g.lineWidth=2;g.stroke();this.emblem(g,t.g,x,y,23,t.g==='du'?'#d9a441':c)}}}
+      const x=X(t.cx,t.cz),y=Y(t.cx,t.cz);if(name){g.fillStyle='rgba(14,13,16,.82)';g.beginPath();g.arc(x,y,21,0,TAU);g.fill();g.lineWidth=2;g.stroke();this.emblem(g,t.g,x,y,29,t.g==='du'?'#d9a441':c)}}}
 };
 // ---------- Einklinken ----------
 {const i0=Gangs.init,Z=Reviere;Gangs.init=function(){i0.call(this);Z.init(G.scene);treff()};
