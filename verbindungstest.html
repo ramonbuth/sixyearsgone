@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Verbindungstest</title>
+<style>body{margin:0;background:#1c1233;color:#fff7fb;font:17px/1.45 system-ui,sans-serif;padding:24px;max-width:560px}h1{font-size:26px;margin:0 0 6px}input,button{font:inherit;height:46px;border:0;border-radius:6px;padding:0 14px}input{background:#33264f;color:#fff;width:150px}button{background:#ffc93a;color:#2a1040;font-weight:700}p{margin:10px 0}li{margin:6px 0}</style></head><body>
+<h1>Verbindungstest</h1><p>Auf beiden Geräten öffnen, gleichen Code eingeben und „Testen“ tippen.</p><input id="c" maxlength="12" aria-label="Raumcode"> <button id="b">Testen</button><p id="s" role="status">Noch nicht verbunden.</p><ul id="l"></ul>
+<script src="js/konfig.js"></script><script src="js/direkt.js"></script><script>
+const e=i=>document.getElementById(i);e('c').value=(/raum=([A-Za-z0-9]+)/.exec(location.hash)||[])[1]||'';
+e('b').onclick=async()=>{const k=e('c').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(k.length<4){e('s').textContent='Der Code braucht mindestens 4 Zeichen.';return}e('b').disabled=true;e('s').textContent='Verbinde mit dem Vermittler …';const r=await Direkt.raum('TEST'+k);if(!r){e('s').textContent='Der Vermittler antwortet nicht.';e('b').disabled=false;return}e('s').textContent='Vermittler erreicht. Warte auf das andere Gerät …';r.onPeers(()=>{});
+let n=0;setInterval(()=>{r.presence({t:Date.now(),n:++n})},200);setInterval(()=>{e('l').textContent='';for(const p of r.L.values()){const li=document.createElement('li');li.textContent=(p.offen?'Direkt verbunden':p.um?'Verbunden über den Vermittler (langsamer)':'Verbindung wird aufgebaut …')+(p.presence?', '+(p.presence.n|0)+' Meldungen empfangen':'');e('l').append(li)}if(r.L.size)e('s').textContent='Anderes Gerät gefunden.'},500)};
+</script></body></html>
