@@ -168,7 +168,7 @@ class Car{
     const asleep=!I.th&&!I.br&&!I.st&&av<.05&&Math.abs(vl)<.05&&Math.abs(this.w)<.02;if(asleep){this.vx=this.vz=this.w=0;this.rpm=damp(this.rpm,this.driver?900:0,3,dt);this.slip=this.wheelspin=0;this.ax=damp(this.ax,0,8,dt);this.lat=damp(this.lat,0,8,dt);return}
     const m=t.mass,G=9.81,a=t.wb*.5,b=t.wb*.5,mu=t.mu*(1+this.tune.rei*.09)*(groundY(this.x,this.z)<.1||Math.abs(this.x)<319?1:.72)*(this.x>318?.8:1),alive=this.dead?0:1;
     // Lenkung: Geschwindigkeit begrenzt Einschlag, sanfte Hilfe beim Gegenlenken
-    const maxS=lerp(.62,.11,smooth(3,42,av)),slipA=av>4?Math.atan2(vl,av)*Math.sign(vf||1):0;let ts=I.st*maxS;if(vf>5&&Math.abs(slipA)>.08)ts+=clamp(slipA*.62,-.42,.42);const rate=(Math.abs(ts)<Math.abs(this.steer)?5.5:3.6)*(this.ai?1.6:1);this.steer+=clamp(ts-this.steer,-rate*dt,rate*dt);
+    const pl=this.driver==='player',maxS=pl?lerp(.68,.15,smooth(3,42,av)):lerp(.62,.11,smooth(3,42,av)),slipA=av>4?Math.atan2(vl,av)*Math.sign(vf||1):0;let ts=I.st*maxS;if(vf>5&&Math.abs(slipA)>(pl?.14:.08))ts+=clamp(slipA*(pl?.5:.62),-.42,.42);const rate=(Math.abs(ts)<Math.abs(this.steer)?5.5:3.6)*(this.ai?1.6:pl?2.3:1);this.steer+=clamp(ts-this.steer,-rate*dt,rate*dt);
     // Getriebe
     const wantRev=I.br>0&&vf<1.2&&!I.th;let drv=0,brk=0;
     if(wantRev){if(this.gear!==0){this.gear=0;this.shiftT=.12}}else if(this.gear===0&&(I.th>0||vf>.6)){this.gear=1;this.shiftT=.1}
@@ -176,7 +176,7 @@ class Car{
     if(this.gear>0&&this.shiftT<=0){if(rpm>6100&&this.gear<5&&I.th>.1){this.gear++;this.shiftT=.2;this.shifted=1;this.knall=t.pow>1||this.tune.mot>0?1:0}else if(this.gear>1&&rpm<(I.th>.7?3100:2100)&&Math.abs(vf/wr*GEAR[this.gear-1]*FINAL)*60/TAU<5900){this.gear--;this.shiftT=.14;this.shifted=1}}
     const eff=Math.max(rpm,thr>0?2600*(1-smooth(0,9,av))+900:900);this.rpm=damp(this.rpm,this.shiftT>0?eff*.7:eff+this.wheelspin*1500,14,dt);
     const T0=330*t.pow*(1+this.tune.mot*.16);if(thr>0&&this.shiftT<=0){drv=T0*torque(eff)*ratio/wr*.86*thr*(this.ai?1:1.12)*(this.hp<25?.75:1);const vm=t.max*(1+this.tune.mot*.05)*(this.nosOn?1.16:1);if(this.gear>0&&vf>vm*.9)drv*=clamp((vm-vf)/(vm*.1),0,1);if(this.gear===0&&vf<-11)drv=0}
-    if(this.gear>0&&I.br>0)brk=I.br*mu*m*G*.95;if(this.gear===0&&I.th>0)brk=I.th*mu*m*G*.9;if(!thr&&!brk)brk=(this.driver?260:900)+av*22;
+    if(this.gear>0&&I.br>0)brk=I.br*mu*m*G*(pl?1.12:.95);if(this.gear===0&&I.th>0)brk=I.th*mu*m*G*.9;if(!thr&&!brk)brk=(this.driver?260:900)+av*22;
     // Achslasten mit Gewichtsverlagerung
     const Fz=m*G,tr=clamp(this.ax*m*.5/t.wb,-Fz*.28,Fz*.28);const Nf=Fz*.5-tr,Nr=Fz*.5+tr;
     let fxl=0,Ff=0,Fr=0;const sg=vf>=0?1:-1;const capR=mu*Nr,capF=mu*Nf;
@@ -190,6 +190,8 @@ class Car{
       const ax=Fx/m,al=(Ff*Math.cos(this.steer)+Fr)/m;this.ax=damp(this.ax,ax,10,dt);this.lat=damp(this.lat,al,10,dt);
       const Iz=m*(t.L*t.L+t.W*t.W)/12*1.05;this.w+=(a*Ff*Math.cos(this.steer)-b*Fr)/Iz*dt;this.w*=Math.exp(-(.35+(this.ai||this.police?1.2:0)+smooth(.5,.95,Math.abs(slipA))*(Math.sign(this.w)===-Math.sign(slipA*sg)?5:0))*dt);
       const nf=vf+ax*dt;vf=(brk>0&&!thr&&Math.sign(nf)!==sg)?0:nf;vl+=al*dt;
+      // Spielerwagen folgt dem Lenkrad direkt: kein Nachdrehen, kein Schieben, driften nur mit Handbremse
+      if(pl&&!locked){const dr=this.dT>0,cap=mu*G*(t.bike?1.55:1.42)/Math.max(av,7),wT=clamp(vf*Math.tan(this.steer)/t.wb,-cap,cap);this.w=damp(this.w,wT,dr?1.6:10,dt);const q=vl*(1-Math.exp(-(dr?.6:4.2)*dt));vl-=q;if(!dr)vf+=Math.sign(vf)*Math.abs(q)*.35}
       this.vx=vf*s+vl*c;this.vz=vf*c-vl*s;
     }else{ // langsam: rollendes Fahrwerk
       let ax=(rearX+frontX)/m;let nv=vf+ax*dt;if(brk>0){const d=(bF+bR)/m*dt;nv=Math.abs(nv)<=d?0:nv-Math.sign(nv)*d}vf=nv;vl*=Math.exp(-9*dt);this.w=damp(this.w,vf*Math.tan(this.steer)/t.wb,14,dt);this.slip=0;this.ax=damp(this.ax,ax,10,dt);this.lat=damp(this.lat,0,8,dt);this.vx=vf*s+vl*c;this.vz=vf*c-vl*s}
@@ -238,9 +240,9 @@ const poly=c=>{const p=corners(c);let ar=0;for(let k=0;k<4;k++){const a=p[k],b=p
 function contact(A,Bq){let x=0,z=0,n=0;for(const p of A)if(inPoly(p,Bq)){x+=p[0];z+=p[1];n++}for(const p of Bq)if(inPoly(p,A)){x+=p[0];z+=p[1];n++}if(!n){for(const p of[...A,...Bq]){x+=p[0];z+=p[1];n++}}return[x/n,z/n]}
 function collideStatic(c){const r=Math.hypot(c.L2,c.W2);for(const o of near(c.x,c.z,r+.3).slice()){if(c.y>o.h-.15)continue;
     if(o.t===1){const l=c.local(o.x,o.z),cx=clamp(l[0],-c.W2,c.W2),cz=clamp(l[1],-c.L2,c.L2);let dx=l[0]-cx,dz=l[1]-cz,d=Math.hypot(dx,dz);if(d>=o.r)continue;
-      if(o.prop&&!o.prop.down){const p=o.prop,sp=c.speed;const need=p.mass>100?7:1.2;if(sp>need){breakProp(p,c.vx,c.vz);const k=p.mass/c.t.mass*(p.mass>100?1.6:.8);c.vx*=1-k*.55;c.vz*=1-k*.55;const w=c.world(cx,cz);onImpact(c,null,p.mass>100?sp*.3:sp*.1,w[0],w[1],p);continue}}
+      if(o.prop&&!o.prop.down){const p=o.prop,sp=c.speed;const need=p.mass>100?(c.driver==='player'?4.5:7):1.2;if(sp>need){breakProp(p,c.vx,c.vz);const k=p.mass/c.t.mass*(p.mass>100?1.6:.8);c.vx*=1-k*.55;c.vz*=1-k*.55;const w=c.world(cx,cz);onImpact(c,null,p.mass>100?sp*.3:sp*.1,w[0],w[1],p);continue}}
       let nx,nz;if(d>1e-4){nx=-dx/d;nz=-dz/d}else{nx=0;nz=l[1]>0?-1:1;d=0}const s=Math.sin(c.yaw),k=Math.cos(c.yaw),wx=nx*k+nz*s,wz=-nx*s+nz*k;c.x+=wx*(o.r-d);c.z+=wz*(o.r-d);const w=c.world(cx,cz),im=impulse(c,null,wx,wz,w[0],w[1],.12,.35);if(im>1)onImpact(c,null,im,w[0],w[1])}
-    else{const P=poly(c),q=[[o.x0,o.z0],[o.x1,o.z0],[o.x1,o.z1],[o.x0,o.z1]];const s=Math.sin(c.yaw),k=Math.cos(c.yaw);const h=satPoly(P,q,[[1,0],[0,1],[s,k],[k,-s]]);if(!h)continue;const[d,n]=h;const cp=contact(P,q);c.x+=n[0]*d;c.z+=n[1]*d;const im=impulse(c,null,n[0],n[1],cp[0],cp[1],.14,.3);if(im>1)onImpact(c,null,im,cp[0],cp[1])}}
+    else{const P=poly(c),q=[[o.x0,o.z0],[o.x1,o.z0],[o.x1,o.z1],[o.x0,o.z1]];const s=Math.sin(c.yaw),k=Math.cos(c.yaw);const h=satPoly(P,q,[[1,0],[0,1],[s,k],[k,-s]]);if(!h)continue;const[d,n]=h;const cp=contact(P,q);c.x+=n[0]*d;c.z+=n[1]*d;const im=impulse(c,null,n[0],n[1],cp[0],cp[1],c.driver==='player'?.06:.14,c.driver==='player'?.1:.3);if(c.driver==='player'){c.w*=.55;if(im<9){const L=Math.hypot(c.vx,c.vz);if(L>3){const a=Math.atan2(c.vx,c.vz),d=wrap(a-c.yaw);if(Math.abs(d)<.9)c.yaw+=d*.10}}}if(im>1)onImpact(c,null,im,cp[0],cp[1])}}
   if(c.x>366){c.x=366;if(c.vx>0)c.vx*=-.2}}
 function collideCars(){for(let i=0;i<Cars.length;i++){const a=Cars[i];for(let j=i+1;j<Cars.length;j++){const b=Cars[j],d=dist2(a.x,a.z,b.x,b.z);if(d>a.L2+b.L2+1)continue;if(a.speed<.05&&b.speed<.05&&!a.touch)continue;const P=poly(a),Q=poly(b);const s=Math.sin(a.yaw),c=Math.cos(a.yaw),s2=Math.sin(b.yaw),c2=Math.cos(b.yaw);const h=satPoly(P,Q,[[s,c],[c,-s],[s2,c2],[c2,-s2]]);if(!h)continue;const[o,n]=h,cp=contact(P,Q),ta=b.t.mass/(a.t.mass+b.t.mass);
       a.x+=n[0]*o*ta;a.z+=n[1]*o*ta;b.x-=n[0]*o*(1-ta);b.z-=n[1]*o*(1-ta);const im=impulse(a,b,n[0],n[1],cp[0],cp[1],.16,.35);if(im>.8)onImpact(a,b,im,cp[0],cp[1])}}}
