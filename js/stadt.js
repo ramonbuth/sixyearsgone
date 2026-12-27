@@ -65,13 +65,13 @@ const Stadt={gef:new Set(Store.get('geheim',[])),L:[],
     const G2=[25,55,82];if(t.w<3&&t.k>=G2[t.w]){t.k=Math.min(t.k,G2[t.w]+3);t.w++;this.welle(t,t.w)}
     this.zeig(t,n?n+(n===1?' Gegner in der Nähe':' Gegner in der Nähe'):'Bleib hier, bis die Straße dir gehört');
     if(t.k>=100){const g=t.g;t.k=0;t.w=0;t.g='du';t.heiss=0;for(const M of t.men||[])if(M)for(const a of M)a.alive&&!a.gone&&a.remove();t.men=[];for(const a of this.leute({g,n:''}))if(a.druck===t){a.foe=null;a.raus=1;a.st='weg'}for(const k in GANGS)if(k!==g)Gangs.add(k,2,1);Gangs.save();G.pay(1200);G.save();this.zeig(null);HUD.toast('Revier eingenommen',t.n+' gehört dir','good');Snd.play('win');HUD.say('Rafa',t.n+'. Die Leute zahlen pünktlich, wenn man höflich fragt.')}},
-  welle(t,w){const g=t.g,P=Player,N=[3,4,5][w-1];HUD.msg('Verstärkung von '+GANGS[g].kurz+'!',4);for(let k=0;k<N;k++){const[x,z]=Gangs.ring({x:P.x,z:P.z},20,36),a=new Ped('thug',GANGS[g].kinds[k%GANGS[g].kinds.length],x,z);a.gang=g;a.druck=t;a.terr=t;a.keep=true;a.gun=a.gun0=k<w?(w>2&&!k?'smg':'pistol'):null;a.hp=a.maxhp=w===3&&!k?150:62;a.foe=P;a.st='fight';a.raus=1}},
+  welle(t,w){const g=t.g,P=Player,N=[3,3,5][w-1];HUD.msg('Verstärkung von '+GANGS[g].kurz+'!',4);for(let k=0;k<N;k++){const[x,z]=Gangs.ring({x:P.x,z:P.z},20,36),a=new Ped('thug',GANGS[g].kinds[k%GANGS[g].kinds.length],x,z);a.gang=g;a.druck=t;a.terr=t;a.keep=true;a.gun=a.gun0=k<w?(w>2&&!k?'smg':'pistol'):null;a.hp=a.maxhp=w===3&&!k?150:62;a.foe=P;a.st='fight';a.raus=1}},
   // Banden nehmen sich auch gegenseitig Straßen ab
   wechsel(dt){this.wT=(this.wT??200)-dt;if(this.wT>0||Mission.cur)return;this.wT=rnd(170,300);const P=Player,F=Gangs.T.filter(t=>!t.hq&&t.g!=='du'&&!(t.k>0)&&dist2(t.x,t.z,P.x,P.z)>t.r+90&&Gangs.T.filter(q=>!q.hq&&q.g===t.g).length>2);if(!F.length)return;const t=pick(F),N=Gangs.T.filter(q=>q.g!==t.g&&q.g!=='du').sort((a,b)=>dist2(a.x,a.z,t.x,t.z)-dist2(b.x,b.z,t.x,t.z))[0];if(!N)return;const alt=GANGS[t.g].kurz;t.g=N.g;for(const M of t.men||[])if(M)M.forEach(a=>a.remove());t.men=[];Gangs.save();HUD.msg('Gerücht: '+GANGS[N.g].kurz+' haben '+t.n+' von '+alt+' übernommen.',6)}
 };
 // Treffer an Bandenleuten machen das Viertel heiß
-{const s0=Gangs.streit;Gangs.streit=function(a,by){if(by==='player'&&a.gang&&!a.ally&&!a.ins){const t=Gangs.at(Player.x,Player.z);if(t&&!t.hq&&t.g===a.gang)t.heiss=G.time+30}return s0.call(this,a,by)};
- const t0=Gangs.tot;Gangs.tot=function(a,by){if(by==='player'||G.actors.some(q=>q.ally)){const t=a.druck||Gangs.at(Player.x,Player.z);if(t&&!t.hq&&(t.g===a.gang))t.ko=(t.ko||0)+1}return t0.call(this,a,by)};Gangs.prompt=function(){}}
+{const s0=Gangs.streit;Gangs.streit=function(a,by){if(by==='player'&&a.gang&&!a.ally&&!a.ins){const t=a.terr&&!a.terr.hq?a.terr:Gangs.at(Player.x,Player.z);if(t&&!t.hq&&t.g===a.gang)t.heiss=G.time+30}return s0.call(this,a,by)};
+ const t0=Gangs.tot;Gangs.tot=function(a,by){if(by==='player'||G.actors.some(q=>q.ally)){const t=a.druck||(a.terr&&!a.terr.hq?a.terr:Gangs.at(Player.x,Player.z));if(t&&!t.hq&&(t.g===a.gang))t.ko=(t.ko||0)+1}return t0.call(this,a,by)};Gangs.prompt=function(){}}
 // ---------- Neue Räume ----------
 Object.assign(RAUM,{tunnel:'Tunnel',station:'Station Null',penthouse:'Penthouse',kammer:'Münzkammer',ring:'Boxkeller'});
 Object.assign(RAEUME,{

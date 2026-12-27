@@ -24,7 +24,7 @@ const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['WELLE 86 · Synt
   burst(o){if(!this.ok)return;const a=this.ac,t=a.currentTime+(o.d||0),s=a.createBufferSource();s.buffer=o.brown?this.brown:this.noise;const f=a.createBiquadFilter();f.type=o.t||'lowpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.l);f.Q.value=o.q||.8;const g=a.createGain();g.gain.setValueAtTime(Math.max(.0001,o.v),t);g.gain.exponentialRampToValueAtTime(.0008,t+o.l);s.connect(f);f.connect(g);g.connect(o.out||this.sfx);s.start(t,Math.random()*1.2,o.l+.05)},
   tone(o){if(!this.ok)return;const a=this.ac,t=(o.at||a.currentTime)+(o.d||0),s=a.createOscillator();s.type=o.t||'sine';s.frequency.setValueAtTime(o.f,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+o.l);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.v,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0008,t+o.l);let q=s;if(o.lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(o.lp,t);if(o.lp2)f.frequency.exponentialRampToValueAtTime(o.lp2,t+o.l);f.Q.value=o.lq||1;q.connect(f);q=f}q.connect(g);g.connect(o.out||this.sfx);if(o.rev)g.connect(this.verb);s.start(t);s.stop(t+o.l+.05)},
   vol(x,z,r=70){const p=G.cam;return clamp(1-dist2(x,z,p.position.x,p.position.z)/r,0,1)**1.6},
-  play(k,x,z,amt=1){if(!this.ok)return;const v=x===undefined?1:this.vol(x,z,/^(boom|pistol|shotgun|smg|magnum|rifle|sniper|rocket)$/.test(k)?140:60);if(!(v>=.01))return;const b=o=>{o.v*=v;this.burst(o)},t=o=>{o.v*=v;this.tone(o)};
+  play(k,x,z,amt=1){if(!this.ok)return;const v=x===undefined?1:this.vol(x,z,/^(boom|pistol|shotgun|smg|magnum|rifle|sniper|rocket)$/.test(k)?140:60);if(!(v>=.01))return;const b=o=>{o.v*=v;this.burst(o)},t=o=>{o.v*=v;this.tone(o)};if(this.verb&&!G.inside&&/^(boom|pistol|shotgun|smg|magnum|rifle|sniper|rocket)$/.test(k)&&(this.vz||0)<this.ac.currentTime){this.vz=this.ac.currentTime+(k==='smg'||k==='rifle'?.16:.05);this.burst({brown:1,f:1500,f2:200,v:.55*v,l:.5,out:this.verb});this.burst({f:2600,f2:500,v:.16*v,l:.22,d:.17,out:this.verb})}
     switch(k){
       case'knall':b({t:'lowpass',f:2200,f2:180,v:.5,l:.09});b({brown:1,f:900,f2:90,v:.5,l:.16});if(Math.random()<.6)b({f:1800,f2:200,v:.35,l:.07,d:.11});break;
       case'step':b({f:480+rnd(200),v:.1*amt,l:.07,brown:0});break;
@@ -38,6 +38,8 @@ const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['WELLE 86 · Synt
       case'sniper':b({f:6500,f2:300,v:1.4,l:.3});t({f:120,f2:30,v:.8,l:.25});b({brown:1,f:1200,f2:60,v:1.4,l:1.5});b({t:'highpass',f:2400,v:.13,l:.05,d:.5});b({t:'highpass',f:2000,v:.14,l:.06,d:.66});break;
       case'rocket':b({t:'bandpass',f:700,f2:2600,q:.8,v:1.1,l:.9});b({brown:1,f:900,f2:120,v:1.3,l:1.1});break;
       case'granate':case'schlaeger':break;
+      case'zisch':b({t:'bandpass',f:5200,f2:1500,q:3.5,v:.5,l:.13});break;
+      case'huelse':t({t:'triangle',f:rnd(3600,4600),v:.035,l:.09});t({t:'triangle',f:rnd(4200,5200),v:.025,l:.07,d:.09});break;
       case'holz':b({t:'bandpass',f:1100,f2:500,q:3,v:.7,l:.09});break;
       case'treff':t({t:'square',f:1500,f2:1100,v:.07,l:.05,lp:4000});break;
       case'aus':t({t:'triangle',f:900,f2:300,v:.24,l:.16});t({t:'square',f:1700,v:.05,l:.05,lp:4000});break;
