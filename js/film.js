@@ -55,7 +55,7 @@ const Film={cur:null,actors:{},props:[],
     if(d.step)d.step(this,dt);if(s&&s.step)s.step(this,dt,this.st/this.dur);
     if(this.st>this.dur){this.next();if(!this.cur)return}
     const u=smooth(0,1,clamp(this.st/Math.min(this.dur,14),0,1)),f=(this.sh.lin?clamp(this.st/this.dur,0,1):u),L=this.cA.map((v,i)=>lerp(v,this.cB[i],f)),t=this.st+this.i*7,hk=this.sh.still?0:.006;if(this.sh.follow){const a=this.sh.follow(this);L[3]=a[0];L[4]=a[1];L[5]=a[2]}
-    const cam=G.cam;cam.near=.05;cam.fov=this.fov;cam.updateProjectionMatrix();cam.position.set(L[0]+Math.sin(t*1.1)*hk,L[1]+Math.sin(t*1.7)*hk,L[2]+Math.cos(t*.9)*hk);cam.lookAt(L[3],L[4],L[5]);G.viewYaw=Math.atan2(L[3]-L[0],L[5]-L[2])},
+    const cam=G.cam;cam.near=.05;cam.fov=this.fov;cam.updateProjectionMatrix();cam.position.set(L[0]+Math.sin(t*1.1)*hk,L[1]+Math.sin(t*1.7)*hk,L[2]+Math.cos(t*.9)*hk);cam.lookAt(L[3],L[4],L[5]);(this.fokus=this.fokus||V3(0,0,0)).set(L[3],L[4],L[5]);G.viewYaw=Math.atan2(L[3]-L[0],L[5]-L[2])},
   move(c,x,z,yaw,dt){const w=this.w(x,z),D=dist2(c.x,c.z,w[0],w[1]);c.x=w[0];c.z=w[1];c.yaw=yaw+this.o[2];c.spin+=D/c.t.wr*(D<5?1:0)},
   // Polaroid: ein echtes Bild aus der Spielwelt
   shootPhoto(){const r=G.renderer,cv=r.domElement,h=G.hour;G.hour=15;const x=330,z=40;const a=new Human(G.scene,'hero',true),b=new Human(G.scene,'nino',true),c=new Car(G.scene,'keil',x-1.7,z-.4,.9,0xf4f4f0);c.film=true;for(const[q,dx,y]of[[a,.42,-.12],[b,-.4,.14]]){q.root.position.set(x+dx,groundY(x,z),z+1.6);q.root.rotation.y=y+.3;for(let k=0;k<30;k++)q.pose(.05,{v:0})}

@@ -13,7 +13,7 @@ void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(c.rgb*GK,c.
     // weiche Bodenschatten
     const sh=this.sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),blobMat,90);blobMat.map=World.glowTex;sh.frustumCulled=false;sh.renderOrder=1;scene.add(sh)},
   put(L,x,y,z,s,r,g,b,a){if(L.n>=L.max)return;const k=L.n++;L.p[k*3]=x;L.p[k*3+1]=y;L.p[k*3+2]=z;L.c[k*4]=r;L.c[k*4+1]=g;L.c[k*4+2]=b;L.c[k*4+3]=a;L.s[k]=s},
-  glow(x,y,z,s,c,a){this.put(this.add,x,y,z,s,c.r,c.g,c.b,a)},
+  glow(x,y,z,s,c,a){if(Gfx.on)a*=.7;this.put(this.add,x,y,z,s,c.r,c.g,c.b,a)},
   part(o){if(this.parts.length>560)this.parts.shift();o.t=0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;this.parts.push(o)},
   smoke(x,y,z,o={}){this.part(Object.assign({x,y,z,vx:rnd(-.5,.5),vy:rnd(.4,1),vz:rnd(-.5,.5),l:rnd(.7,1.3),s:.5,s2:2.2,a:.28,c:[.85,.85,.86],g:0},o))},
   sparks(x,y,z,n,sp=5,c=[1,.75,.3]){for(let k=0;k<n;k++)this.part({x,y,z,vx:rnd(-sp,sp),vy:rnd(.5,sp),vz:rnd(-sp,sp),l:rnd(.2,.55),s:.09,s2:.03,a:1,c,g:13,add:1})},

@@ -99,7 +99,7 @@ function buildWorld(scene){
   M.mark=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8,vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   const glowTex=tex(128,128,(g,w)=>{const q=g.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.42)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,w)});
   World.glowTex=glowTex;
-  M.pool=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,vertexColors:true,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});
+  M.pool=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,vertexColors:true,opacity:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});Gfx.still(M.pool);
 
   for(const[k,q]of[['road',2.2],['walk',2.6],['plain',1.6],['grass',2.4],['sand',2]]){M[k].normalMap=Gfx.normalFrom(M[k].map,q);M[k].normalScale.set(.8,.8)}
   M.road.normalScale.set(.45,.45);
@@ -332,7 +332,7 @@ function buildWorld(scene){
   World.put=put;
   for(const k of['palmA','palmB']){const[tg,cg,bend,H]=lib[k];inst[k]=inst[k].filter(e=>free(e[0],e[1]));const mt=e=>{e.a=e.a??R()*TAU;e.s=(e[2]||1)*(.88+R()*.26);return T(e[0],groundY(e[0],e[1]),e[1],0,e.a,0,e.s)};inst[k].forEach(e=>e.m=mt(e));
     World['slot_'+k]=[put(tg,M.plain,inst[k],e=>e.m),put(cg,M.frond,inst[k],e=>e.m.clone().multiply(T(bend,H,0)))];inst[k].forEach(e=>addCirc(e[0],e[1],k==='palmB'?.34:.26,8+groundY(e[0],e[1])))}
-  const breakable=(key,geo,r,h,mass,mtx,o={})=>{const list=inst[key];const h2=put(geo,o.mat||M.plain,list,mtx,true,o);list.forEach((e,k)=>{if(!h2[k])return;const p={key,mesh:h2[k][0],idx:h2[k][1],x:e[0],z:e[1],yaw:e[2]||0,m0:mtx(e,k),mass,h,down:false};p.col=addCirc(e[0],e[1],r,h+groundY(e[0],e[1]),p);World.props.push(p);e.p=p})};
+  const breakable=(key,geo,r,h,mass,mtx,o={})=>{const list=inst[key];geo=blend(key)||geo;const h2=put(geo,o.mat||M.plain,list,mtx,true,o);list.forEach((e,k)=>{if(!h2[k])return;const p={key,mesh:h2[k][0],idx:h2[k][1],x:e[0],z:e[1],yaw:e[2]||0,m0:mtx(e,k),mass,h,down:false};p.col=addCirc(e[0],e[1],r,h+groundY(e[0],e[1]),p);World.props.push(p);e.p=p})};
   {const m=new MB;m.cyl(0,0,0,.2,.16,.5,0x5a6a6e,10);m.cyl(0,.5,0,.09,.06,6.8,0xdfe3e2,8);m.box(-.05,7.1,0,.05,7.22,2.3,0xdfe3e2);m.box(-.17,7.02,1.6,.17,7.2,2.5,0x8a9496);const g=m.geometry();
    breakable('lamp',g,.16,7,120,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0));
    const n=new MB;n.box(-.14,6.96,1.65,.14,7.03,2.45,0xfff0c8);World.lampHeads=put(n.geometry(),M.lampHead=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true}),inst.lamp,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0),false);
@@ -346,7 +346,7 @@ function buildWorld(scene){
    breakable('parasol',m.geometry(),.15,2.5,8,e=>T(e[0],groundY(e[0],e[1]),e[1],.08,e[2],0),{col:(e,k)=>[0xff5a78,0x35c0c8,0xffc23a,0xff8a4a,0x9a6ae0][k%5]})}
   {const m=new MB;m.box(-.32,.25,-.9,.32,.33,.5,0xfbf6ea);m.add(new THREE.BoxGeometry(.64,.08,.75),T(0,.5,.78,-.7),0xfbf6ea);for(const a of[-.28,.28])for(const b of[-.8,.45])m.box(a-.03,0,b-.03,a+.03,.28,b+.03,0xd8c8a8);breakable('lounger',m.geometry(),.5,.6,12,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0))}
   {const m=new MB;for(const s of[-1.7,1.7])m.box(s-.05,0,-.7,s+.05,2.5,-.6,0x6a7a7e);m.box(-1.8,2.5,-.8,1.8,2.62,.75,0xf4efe6);m.box(-1.75,.3,-.7,1.75,2.4,-.66,0x9fc4cc);m.box(-1.2,.45,-.6,1.2,.52,-.2,0xb07a4a);
-   put(m.geometry(),M.plain,inst.stop,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0));for(const e of inst.stop){const s=Math.sin(e[2]),c=Math.cos(e[2]);const X=(a,b)=>e[0]+a*c+b*s,Z=(a,b)=>e[1]-a*s+b*c;addBox(X(-1.8,-.8),Z(-1.8,-.8),X(1.8,-.6),Z(1.8,-.6),2.6)}}
+   put(blend('stop')||m.geometry(),M.plain,inst.stop,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0));for(const e of inst.stop){const s=Math.sin(e[2]),c=Math.cos(e[2]);const X=(a,b)=>e[0]+a*c+b*s,Z=(a,b)=>e[1]-a*s+b*c;addBox(X(-1.8,-.8),Z(-1.8,-.8),X(1.8,-.6),Z(1.8,-.6),2.6)}}
   {const m=new MB,rr=rng(9);for(let k=0;k<26;k++){const a=rr()*TAU,t=.35+rr()*.75,L=.75+rr()*.45,w=.1;const c=Math.cos(a),s=Math.sin(a),x=c*Math.sin(t)*L,z=s*Math.sin(t)*L,y=Math.cos(t)*L+.1;m.quad([-s*w,0,c*w],[s*w,0,-c*w],[x+s*w*.1,y,z-c*w*.1],[x-s*w*.1,y,z+c*w*.1],shade(0x55683a,.55+rr()*.7));if(k%4===0)m.add(new THREE.OctahedronGeometry(.09),T(x,y+.04,z),pick([0xb8465a,0xc8a070,0xd8d0c0],rr))}
    put(m.geometry(),new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.8}),inst.bush,(e,k)=>T(e[0],groundY(e[0],e[1]),e[1],0,k*1.7,0,e[2]),false)}
   {const m=new MB,rr=rng(3);for(let k=0;k<11;k++){const a=rr()*TAU,x=(rr()-.5)*.3,z=(rr()-.5)*.3,h=.16+rr()*.2,w=.013,l=.1+rr()*.1;m.quad([x-Math.cos(a)*w,0,z+Math.sin(a)*w],[x+Math.cos(a)*w,0,z-Math.sin(a)*w],[x+Math.sin(a)*l,h,z+Math.cos(a)*l],[x+Math.sin(a)*l,h,z+Math.cos(a)*l],shade(0x76803f,.7+rr()*.6))}put(m.geometry(),new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.9}),inst.tuft,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0,e[3]),false)}
@@ -376,7 +376,7 @@ function buildWorld(scene){
    float f=pow(1.-max(dot(N,v),0.),4.);vec3 shal=vec3(.12,.36,.38),deep=vec3(.02,.10,.17);float sh=smoothstep(420.,362.,p.x)*step(300.,p.x);
    vec3 c=mix(deep,shal,sh*.85+.12)*(.12+.88*day);vec3 r=reflect(-v,N);c=mix(c,mix(hor,topc,clamp(r.y,0.,1.)),f*.55+.05);c+=sunC*pow(max(dot(r,sunD),0.),180.)*1.6;
    float shore=p.x-361.-sin(t*.6+p.y*.03)*2.5-n(p*.15+t*.1)*3.;float fo=smoothstep(3.5,0.,abs(shore))*smoothstep(.35,.7,n(p*1.3+t*.4));float fo2=smoothstep(1.6,0.,abs(p.x-374.-sin(t*.5+p.y*.05)*3.))*smoothstep(.45,.75,n(p*.9-t*.3));
-   c=mix(c,vec3(1.)*(.2+.8*day),(fo*.85+fo2*.6)*step(300.,p.x));c=mix(c,hor,smoothstep(fogN,fogF,d)*.96);gl_FragColor=vec4(c,1.);
+   c=mix(c,vec3(1.)*(.2+.8*day),(fo*.85+fo2*.6)*step(300.,p.x));c=mix(c,hor,smoothstep(fogN,fogF,d)*.96);gl_FragColor=vec4(c,1.-.35*step(.05,dot(sunC,vec3(1.)))*pow(max(dot(r,sunD),0.),180.));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`}));water.position.y=WATER_Y;scene.add(water);
@@ -391,7 +391,7 @@ function buildWorld(scene){
    if(v.y>.015){vec2 q=v.xz/(v.y+.13);float f=fb(q*1.15+vec2(t*.006,t*.003));float cl=mix(smoothstep(.62,.92,f)*.55,smoothstep(.2,.55,f),rain);float lt=clamp((f-fb(q*1.15+sunD.xz*.16+vec2(t*.006,t*.003)))*3.+.75,0.,1.2);vec3 cc=mix(mix(hor*.75,topc,.35),vec3(1.)*.35+sunC*.42+hor*.35,lt);cc=mix(cc,topc*.9+hor*.35,night);c=mix(c,cc,cl*smoothstep(.015,.2,v.y)*.85);
     if(night>.02){vec2 g=floor(v.xz/(v.y+.35)*300.);float st=step(.9982,h(g))*h(g+9.);c+=vec3(.9,.95,1.)*st*night*(1.-cl)*(1.-rain)*(.5+.5*h(g+4.));}}
    float m=dot(v,moonD);c+=night*(vec3(1.,.96,.86)*smoothstep(.9991,.9994,m)*.95+vec3(.3,.35,.55)*pow(max(m,0.),60.)*.4);
-   gl_FragColor=vec4(c,1.);
+   gl_FragColor=vec4(c,1.-clamp(pow(s,900.)*(1.-night)+night*.35*smoothstep(.9991,.9994,m),0.,1.));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
    }`});
@@ -411,7 +411,7 @@ function setTime(h){let k=0;while(k<KEYS.length-2&&KEYS[k+1][0]<=h)k++;const a=K
   if(isDay)World.sunDir.set(Math.cos(q)*.95,Math.max(.12,Math.sin(q)*1.05),.5).normalize();else World.sunDir.copy(U.moonD.value);
   U.sunD.value.set(Math.cos(q)*.95,Math.sin(q)*1.05,.5).normalize();U.sunC.value.copy(S.color).multiplyScalar(isDay?1:0);
   const W=World.waterU;W.hor.value.copy(U.hor.value);W.topc.value.copy(U.topc.value);W.sunD.value.copy(World.sunDir);W.sunC.value.copy(S.color).multiplyScalar(Math.min(1.4,S.intensity));W.day.value=1-night*.85;
-  const M=World.mat;Gfx.faU.night.value=night;const hd=Gfx.on;M.sign.emissiveIntensity=.3+night*(hd?2.4:1.3);M.pool.opacity=night*.6;M.neon.color.setScalar(.5+night*(hd?2.4:.75));M.lampHead.color.setScalar(.45+night*(hd?4.5:1.2));
+  const M=World.mat;Gfx.faU.night.value=night;const hd=Gfx.on;M.sign.emissiveIntensity=.3+night*(hd?2.4:1.3);M.pool.opacity=night*.6;M.neon.color.setScalar(hd?.95+night*2.7:.5+night*.75);M.lampHead.color.setScalar(.45+night*(hd?5.5:1.2));if(World.sigMat)World.sigMat.color.setScalar(hd?1.35+night*1.5:1);
   M.frond.emissiveIntensity=.35*(1-night);
   if(World.fog){World.fog.color.copy(U.hor.value)}}
 // Ampelphasen
