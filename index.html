@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Six Years Gone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#241236"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-600-italic.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-700-italic.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:italic;font-display:swap;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format('woff2')}
+@font-face{font-family:Yellowtail;font-display:swap;src:url(fonts/yellowtail-latin-400-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{color-scheme:dark;--ink:#fff7fb;--plum:#1c1233;--panel:rgba(8,9,11,.74);--pink:#ff4f9a;--cyan:#38e6e6;--gold:#ffc93a;--mint:#63f5a5}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#241236;color:var(--ink);font:500 17px/1.35 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none;touch-action:none}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="c" aria-label="Spielansicht"></canvas>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 2px 0 rgba(20,8,32,.85),0 0 6px rgba(20,8,32,.6)}
+#hud.on{opacity:1}#hud>*{position:absolute}
+#tr{top:14px;right:16px;text-align:right}
+#money{font:italic 800 40px/1 "Barlow Condensed",sans-serif;color:var(--mint);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+#stars{height:26px;margin-top:5px;font-size:23px;line-height:26px;opacity:0;transition:opacity .3s}#stars i{font-style:normal;color:rgba(255,255,255,.28);margin-left:4px;display:inline-block}#stars i.on{color:var(--gold)}#stars i.dim{color:#a8894a}
+#stars.pop i.on{animation:pop .5s}@keyframes pop{40%{transform:scale(1.7) rotate(-14deg)}}
+#weapon,#clock{font:italic 700 19px/1 "Barlow Condensed",sans-serif;white-space:pre;letter-spacing:.05em}
+#wline{display:inline-block;margin-top:6px;padding:6px 14px 6px 24px;background:none}
+#clock{margin-top:8px;opacity:.9;font-size:17px}
+#evade,#bust{height:5px;width:150px;margin:7px 0 0 auto;background:rgba(20,8,32,.7);opacity:0;transition:opacity .2s}#evade.on,#bust.on{opacity:1}#evade i,#bust i{display:block;height:100%;background:var(--cyan);transform-origin:right}#bust i{background:#ff4a4a;transform-origin:left}
+#bl{left:16px;bottom:14px}
+#mmwrap{width:252px;height:156px;pointer-events:auto;cursor:pointer;display:block;padding:0}#mm{width:100%;height:100%;display:block;border:2px solid rgba(0,0,0,.62);opacity:.94}
+#bars{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3px;width:252px;background:rgba(0,0,0,.62);padding:3px 2px 2px}.bar{height:8px;background:rgba(255,255,255,.16)}.bar i{display:block;height:100%;background:#5f9e5a;transform-origin:left}.bar i.low{background:#c8443c;animation:bl .6s infinite}@keyframes bl{50%{opacity:.35}}#ar{background:#4f8fb8}#nos{background:#c8a23c}#nos.hot{background:#fff}
+#dist{right:22px;bottom:16px;font:400 32px/1.08 "Yellowtail","Brush Script MT",cursive;text-align:right;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 2px #000}#dist span{display:block;font-size:26px}#dist.in{animation:din 7s forwards}@keyframes din{0%{opacity:0}8%,80%{opacity:1}100%{opacity:.0}}
+#msg{left:16px;top:14px;max-width:min(330px,46cqw);background:var(--panel);border-radius:6px;padding:11px 15px 12px 20px;font-size:19px;line-height:1.25;opacity:0;transform:translateX(-20px);transition:.25s;text-shadow:none;overflow:hidden}#msg.on{opacity:1;transform:none}
+#obj{left:50%;top:14px;transform:translateX(-50%);text-align:center;max-width:44cqw;font-size:20px;font-weight:700;opacity:0;transition:opacity .3s;line-height:1.2}#obj.on{opacity:1}#objt{color:var(--gold)}#timer{display:none;font:italic 800 38px/1 "Barlow Condensed",sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}#timer.on{display:block}#timer.low{color:#ff6a6a}
+#car{left:284px;bottom:16px;width:150px;padding:0;display:none;text-shadow:none}#car.on{display:block}
+#cname{font-weight:700;font-size:16px;letter-spacing:.08em}#crow{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}#gear{font:italic 700 27px/1 "Barlow Condensed",sans-serif;color:var(--gold);width:38px}#kmh{font:italic 800 38px/.95 "Barlow Condensed",sans-serif;margin-left:auto;font-variant-numeric:tabular-nums}#crow small{color:var(--cyan);font-weight:700;font-size:15px}
+#car .b{height:5px;background:rgba(255,255,255,.14);margin-top:4px}#car .b i{display:block;height:100%;transform-origin:left;background:#d8dadc}#cdmg{background:var(--mint)!important}#cdmg.low{background:#ff5a5a!important}
+#sub{left:50%;bottom:17%;transform:translateX(-50%);width:min(620px,58cqw);text-align:center;font-size:22px;line-height:1.25;opacity:0;transition:opacity .25s;font-weight:500}#sub.on{opacity:1}#sub b{color:var(--pink);margin-right:7px}
+#prompt{left:63%;bottom:36%;background:var(--panel);padding:8px 16px;border-radius:5px;font-weight:700;font-size:20px;opacity:0;transition:opacity .15s;text-shadow:none;white-space:nowrap}#prompt.on{opacity:1}#prompt kbd{font:inherit;background:var(--ink);color:var(--plum);border-radius:3px;padding:0 8px;margin-right:9px}
+#cross{left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0}#cross.on{opacity:.75}#cross.aim{opacity:1}#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}#cross::before{left:12px;top:0;width:2px;height:26px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}#cross::after{top:12px;left:0;height:2px;width:26px;clip-path:polygon(0 0,30% 0,30% 100%,0 100%,0 0,100% 0,100% 100%,70% 100%,70% 0)}#cross.lock::before,#cross.lock::after{background:#ff4a5a}
+#toast{left:0;right:0;top:27%;text-align:center;opacity:0;pointer-events:none}#toast.on{animation:toast 4.4s}#toast b{display:block;font:italic 800 clamp(44px,8cqw,92px)/1 "Barlow Condensed",sans-serif;color:var(--gold);text-transform:uppercase}#toast span{font-size:26px;font-weight:700}#toast.bad b{color:#ff4a6a}#toast.good b{color:var(--mint)}@keyframes toast{0%{opacity:0;transform:scale(1.25)}8%,82%{opacity:1;transform:none}100%{opacity:0}}
+#style{left:50%;top:60%;transform:translateX(-50%) skewX(-8deg);text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}#style.on{opacity:1}#style b{font:italic 800 34px/1 "Barlow Condensed",sans-serif;color:var(--cyan);margin-right:12px}#style span{font:italic 800 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#style.done b,#style.done span{color:var(--gold)}
+.showing #hud{opacity:0!important}
+.showing #panel{background:linear-gradient(90deg,rgba(22,8,40,.75),rgba(22,8,40,.25) 48%,transparent 60%);place-items:center start}.showing #panel .box{width:min(400px,48cqw);padding:14px 16px}.showing #plist button{min-height:46px;padding:7px 12px}
+#fade{position:fixed;inset:0;background:#160a24;opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(closest-side at 50% 50%,transparent 55%,rgba(230,20,60,.6))}
+</style>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="tr"><div id="money">$0</div><div id="stars"></div><div id="wline"><span id="weapon">FÄUSTE</span></div><div id="clock"></div><div id="evade"><i></i></div><div id="bust"><i></i></div></div>
+  <div id="msg" role="status"></div>
+  <div id="obj"><div id="objt"></div><div id="timer"></div></div>
+  <div id="bl"><button id="mmwrap" aria-label="Stadtkarte öffnen"><canvas id="mm" width="300" height="186"></canvas></button><div id="bars"><div class="bar"><i id="hp"></i></div><div class="bar"><i id="ar"></i></div><div class="bar"><i id="nos"></i></div></div></div>
+  <div id="dist"></div>
+  <div id="car"><div id="cname"></div><div id="crow"><span id="gear"></span><span id="kmh"></span><small>KM/H</small></div><div class="b"><i id="rpm"></i></div><div class="b"><i id="cdmg"></i></div></div>
+  <div id="cross"></div>
+  <div id="prompt"><kbd>E</kbd><span id="ptext"></span></div>
+  <div id="sub"><b></b><span></span></div>
+  <div id="toast"></div>
+  <div id="style"><b></b><span></span></div>
+</div>
+<style>
+#touch{position:fixed;inset:0;display:none;pointer-events:none}body.touch #touch.on{display:block}
+#touch button{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(28,18,51,.55);border:2px solid rgba(255,255,255,.55);font-weight:700;font-size:15px;line-height:1.05;touch-action:none;display:grid;place-items:center}#touch button.dn{background:rgba(255,79,154,.75)}
+#stick{position:absolute;left:0;bottom:0;width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(28,18,51,.35);}#knob{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.72)}
+#touch .f,#touch .d{display:none}#touch.foot .f,#touch.drive .d{display:grid}#touch.foot #stick{display:block}#touch.drive #stick{display:none}
+#bA{right:20px;bottom:28px;width:88px;height:88px}#bJ{right:122px;bottom:18px;width:64px;height:64px}#bW{right:28px;bottom:130px;width:64px;height:64px}#bE{right:112px;bottom:98px;width:76px;height:76px;background:rgba(255,201,58,.9)!important;color:#1c1233;border-color:#fff!important}#bE.idle{opacity:.38}
+#stick{left:26px;bottom:26px}#bL{left:20px;bottom:24px;width:84px;height:84px;font-size:32px!important}#bR{left:118px;bottom:24px;width:84px;height:84px;font-size:32px!important}#bN{left:24px;bottom:122px;width:56px;height:56px}#bM{left:92px;bottom:122px;width:56px;height:56px}#bV{left:160px;bottom:122px;width:56px;height:56px}
+#bG{right:18px;bottom:26px;width:88px;height:88px;background:rgba(40,190,130,.6)!important}#bB{right:118px;bottom:18px;width:76px;height:76px;background:rgba(230,70,90,.6)!important}#bH{right:26px;bottom:126px;width:68px;height:68px}#bX{right:108px;bottom:106px;width:66px;height:66px}
+#bO{right:200px;bottom:22px;width:60px;height:60px}#bT{right:206px;bottom:20px;width:68px;height:68px;background:rgba(60,120,255,.62)!important}#bS{right:186px;bottom:100px;width:60px;height:60px}#touch button[hidden]{display:none!important}
+#bP{left:172px;top:12px;width:46px;height:46px}
+body.touch #bl{top:12px;bottom:auto;left:12px}body.touch #mmwrap{width:150px;height:93px}body.touch #bars{width:150px}body.touch .bar{height:6px}
+body.touch #msg{left:228px;top:12px;max-width:28cqw;font-size:16px;padding:8px 12px 9px 17px}body.touch #dist{left:14px;right:auto;top:122px;bottom:auto;font-size:22px;text-align:left}body.touch #dist span{font-size:18px}
+body.touch #obj{font-size:17px;max-width:30cqw;left:56%;top:12px}body.touch #msg.on~#obj{top:74px}
+body.touch #car{left:auto;top:92px;bottom:auto;right:14px;width:120px;padding:0}body.touch #hud:has(#car.on) #clock{display:none}body.touch #kmh{font-size:32px}body.touch #gear{font-size:19px;width:26px}body.touch #cname{font-size:13px}body.touch #crow{margin:0 0 3px}body.touch #crow small{font-size:12px}
+body.touch #sub{bottom:16px;left:46%;width:min(39cqw,460px);font-size:17px}body.touch #toast{top:33%}body.touch #toast b{font-size:clamp(34px,5.4cqw,60px)}body.touch #prompt{left:50%;bottom:34%;font-size:17px}body.touch #prompt kbd{display:none}
+@media (max-width:760px),(max-height:480px){#money{font-size:29px}#stars{font-size:19px;height:21px;line-height:21px;margin-top:2px}#weapon{font-size:15px}#wline{margin-top:3px;padding:4px 10px 4px 20px}#clock{margin-top:4px;font-size:15px}#tr{top:10px;right:14px}#toast span{font-size:19px}}
+</style>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="bA" class="f">Schlag</button><button id="bJ" class="f">Sprung</button><button id="bW" class="f">Waffe</button><button id="bO" class="f">Rolle</button><button id="bE" class="f">Aktion</button>
+  <button id="bL" class="d" aria-label="Links lenken">◀</button><button id="bR" class="d" aria-label="Rechts lenken">▶</button><button id="bG" class="d">Gas</button><button id="bB" class="d">Bremse</button><button id="bH" class="d">Hand&shy;bremse</button><button id="bX" class="d">Aktion</button><button id="bT" class="d">Nitro</button><button id="bS" class="d" hidden>Schuss</button><button id="bN" class="d">Hupe</button><button id="bM" class="d">Radio</button><button id="bV" class="d">Sicht</button>
+  <button id="bP" class="f d" aria-label="Pause">II</button><button id="bF" class="f d">Freunde</button>
+</div>
+<style>
+#film{position:fixed;inset:0;display:none;cursor:pointer}#film.on{display:block}#film>*{position:absolute}
+#film::before,#film::after{content:"";position:absolute;left:0;right:0;height:11.5cqh;background:#0b0612}#film::before{top:0}#film::after{bottom:0}
+#fsub{left:50%;bottom:13.5cqh;transform:translateX(-50%);width:min(760px,78cqw);text-align:center;font-size:clamp(18px,3.1cqh + 6px,30px);line-height:1.22;text-shadow:0 2px 0 #180a26,0 0 9px rgba(10,4,20,.95);opacity:0}#fsub.on{opacity:1}#fsub b{display:block;color:var(--gold);font-style:italic;font-size:.82em}
+#fcard{left:7cqw;bottom:20cqh;opacity:0;text-shadow:3px 3px 0 #4a1a86}#fcard.on{opacity:1;transition:opacity .8s}#fcard b{display:block;font:italic 800 clamp(48px,17cqh,130px)/.9 "Barlow Condensed",sans-serif}#fcard span{font:italic 700 clamp(22px,6cqh,44px)/1.2 "Barlow Condensed",sans-serif;color:var(--gold)}
+#fphoto{right:9cqw;top:19cqh;width:min(38cqh,30cqw);background:#fbf7ee;padding:2.2% 1.2% 0;padding:10px 10px 0;opacity:0;transform:rotate(9deg) translateY(30px);box-shadow:0 12px 30px rgba(10,4,20,.5)}#fphoto.on{opacity:1;transition:.5s;transform:rotate(5deg)}#fphoto img{display:block;width:100%;aspect-ratio:1;object-fit:cover}#fphoto p{color:#2a1a3a;font-style:italic;font-weight:600;text-align:center;padding:6px 0 8px;font-size:18px}
+#fskip{right:16px;top:calc(5.75cqh - 22px);z-index:2;font-weight:700;font-size:17px;padding:0 16px;height:44px;opacity:.85}#fskip:hover{opacity:1;color:var(--gold)}
+#stand{z-index:10}#stext{width:100%;height:110px;margin:0 0 12px;padding:10px;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font:15px/1.35 ui-monospace,monospace;user-select:text;-webkit-user-select:text;word-break:break-all;resize:none}#netz [hidden]{display:none!important}#nraum .cta{margin:0;font-size:17px;padding:10px 16px;min-height:44px}#netz{z-index:9}#netz input[type=text]{flex:1;min-width:140px;height:44px;padding:0 12px;border:0;border-radius:4px;background:rgba(255,255,255,.12);color:#fff;font:600 18px/1 inherit;font-size:18px}#netz .nw{display:flex;flex-wrap:wrap;gap:4px;flex:1}#nrace{flex:1;display:flex;flex-wrap:wrap}#nrace .cta{margin:0 6px 6px 0;font-size:18px;padding:10px 18px;min-height:44px}#nhin{font-size:15px;opacity:.75;flex:1}.nz{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}.nz span{flex:1}.nz b{display:block;font-size:20px;line-height:1.1}.nz small{font-size:15px;opacity:.8}.nz .cta{margin:0;font-size:16px;padding:10px 14px;min-height:44px}.nz .cta:disabled{opacity:.35}#nliste p{opacity:.8;margin:6px 0 10px}#netz .box{width:min(680px,100%)}#nmenu{float:right;margin-top:-50px}#einl{position:absolute;left:50%;top:26cqh;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(10,14,24,.86);padding:8px 8px 8px 16px;border-radius:6px;font-size:18px;z-index:6;white-space:nowrap}#einl.on{display:flex}body.paused #einl{display:none}@container (max-height:460px){#title h1{font-size:62px!important}#title p{font-size:17px!important}#title .cta{font-size:21px;min-height:46px;padding:12px 22px}}#einl button{min-height:44px;padding:0 16px;background:var(--gold);color:#2a1040;font-weight:800;border-radius:4px}#einl #enein{background:rgba(255,255,255,.14);color:#fff}#bF{left:226px;top:12px;width:auto!important;height:46px;padding:0 14px;border-radius:23px!important}body.touch #msg{left:330px!important}#rev{position:absolute;left:50%;top:15cqh;transform:translateX(-50%);width:min(300px,34cqw);text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;text-shadow:0 1px 4px #000}#rev.on{opacity:1}#rev b{font:700 19px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}#rev i{display:block;height:7px;margin:5px 0 4px;background:rgba(10,12,18,.6);border-radius:4px;overflow:hidden}#rev u{display:block;height:100%;width:0;background:var(--c,#fff);transition:width .2s linear}#rev span{font-size:15px;opacity:.9}#fchoice{left:0;right:0;bottom:22cqh;display:none;text-align:center}#fchoice.on{display:block}
+#fcred{inset:11.5cqh 0;overflow:hidden;display:none;background:rgba(14,6,26,.45);text-align:center;font-size:clamp(19px,5cqh,30px);line-height:1.45}#fcred.on{display:block}#fcred div{animation:roll 15s linear both}#fcred b{font:italic 800 1.8em/1.1 "Barlow Condensed",sans-serif;color:var(--gold)}#fcred i{opacity:.75}@keyframes roll{from{transform:translateY(77cqh)}to{transform:translateY(calc(-100% + 40cqh))}}
+@media (prefers-reduced-motion:reduce){#fcred{overflow:auto}}
+</style>
+<div id="film"><div id="fsub" aria-live="polite"></div><div id="fcard"><b></b><span></span></div><div id="fphoto"><img alt="Polaroid von Rafa und Nino vor dem weißen Keil"><p>Nino und ich, eine Woche vorher</p></div><div id="fcred"></div><div id="fchoice"></div><button id="fskip">Überspringen</button></div>
+<div id="stand" class="scr"><div class="box"><h2>Spielstand übertragen</h2><p id="sinfo" role="status"></p><textarea id="stext" rows="4" spellcheck="false" aria-label="Spielstand-Code"></textarea><button class="cta sm" id="skop">Kopieren</button><button class="cta sm alt" id="sein">Einlesen</button><button class="cta sm alt" id="szu">Zurück</button></div></div>
+<div id="einl"><b></b><button id="eja">Ich bin dabei</button><button id="enein">Nein</button></div>
+<div id="netz" class="scr"><div class="box"><h2>Mit Freunden spielen</h2><p id="nstat">Alle sind in derselben Stadt. Jeder braucht ein Claude-Konto und eine persönliche Einladung über „Teilen“.</p><div class="row"><label for="nname">Dein Name</label><input id="nname" type="text" maxlength="14" autocomplete="off" placeholder="zum Beispiel Ramon"></div><div class="row" id="nraum" hidden><label for="ncode">Raumcode</label><input id="ncode" type="text" maxlength="12" autocomplete="off" autocapitalize="characters"><button class="cta sm alt" id="nwuerfel">Neuer Code</button><button class="cta sm alt" id="nlink" hidden>Freunde einladen</button></div><div class="row"><label>Figur</label><div class="seg nw" id="nfig"></div></div><div id="nliste"></div><div id="nspiel" hidden><div class="row"><label>Rennen</label><div id="nrace"></div></div><div class="row"><label>Rufen</label><div class="seg nw" id="nsatz"></div></div><div class="row"><label for="ntext">Nachricht</label><input id="ntext" type="text" maxlength="80" autocomplete="off"><button class="cta sm" id="nsend">Senden</button></div></div><div class="row"><label>Kampf</label><div class="seg"><button id="npvp"></button></div><small id="nhin">Treffer zählen nur, wenn beide Duelle anhaben.</small></div><button class="cta sm" id="nlos">Spielen</button><button class="cta sm alt" id="nzu">Zurück</button></div></div>
+<div id="rev"><b></b><i><u></u></i><span></span></div>
+<div id="fade"></div>
+<style>
+.scr{position:fixed;inset:0;display:none;pointer-events:auto;touch-action:pan-y}.scr.on{display:grid}
+#title{align-content:end;justify-items:start;padding:clamp(20px,5cqw,70px);background:linear-gradient(0deg,rgba(36,10,60,.86),rgba(255,70,140,.18) 46%,transparent 70%)}
+h1{font:italic 800 clamp(68px,15cqw,190px)/.8 "Barlow Condensed",sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:4px 4px 0 var(--pink),8px 8px 0 #4a1a86}
+#title p{font-size:clamp(18px,2.2cqw,25px);max-width:33em;margin:22px 0 20px;text-shadow:0 2px 8px rgba(30,8,50,.8)}
+.cta{background:var(--gold);color:#2a1040;font:italic 800 27px/1 "Barlow Condensed",sans-serif;padding:16px 34px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);margin:0 10px 10px 0;min-height:52px}.cta:hover{background:#fff}.cta:disabled{opacity:.6}.cta.alt{background:var(--cyan)}.cta.sm{font-size:20px;padding:12px 26px}
+#keys{font-size:16px;opacity:.9;max-width:62em}body.touch #keys .kb,body:not(.touch) #keys .to{display:none}
+#panel,#menu,#map{place-items:center;background:rgba(22,8,40,.62);padding:12px;overflow:auto}
+.box{width:min(560px,100%);max-height:100%;overflow:auto;background:rgba(30,17,56,.97);border-top:5px solid;border-image:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan)) 1;padding:20px 22px;touch-action:pan-y}
+h2{font:italic 800 38px/1 "Barlow Condensed",sans-serif;margin-bottom:4px}.box>p{opacity:.88;margin-bottom:12px;font-size:18px}
+#plist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;background:rgba(255,255,255,.07);margin-bottom:6px;min-height:54px}#plist button:hover:not(:disabled){background:rgba(255,79,154,.42)}#plist button:disabled{opacity:.45;cursor:default}#plist span{flex:1}#plist b{display:block;font-size:20px;line-height:1.1}#plist small{font-size:16px;opacity:.82}#plist em{font:italic 800 23px/1 "Barlow Condensed",sans-serif;color:var(--mint)}#plist i{width:34px;height:34px;border-radius:4px;flex:none}
+.row{display:flex;align-items:center;gap:12px;margin:10px 0;flex-wrap:wrap}.row label{width:120px}.row input{flex:1;min-width:120px;accent-color:var(--pink);height:32px}.seg button{padding:9px 15px;background:rgba(255,255,255,.1);min-height:44px}.seg button.on{background:var(--pink)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:17px;margin:10px 0 14px}dt{font-weight:700;color:var(--gold)}
+#map .box{width:min(860px,100%);display:flex;gap:18px;flex-wrap:wrap;justify-content:center}#bigmap{width:min(560px,100%,calc(100cqh - 104px));height:auto;aspect-ratio:1;align-self:flex-start;cursor:crosshair}body.touch #bigmap{width:calc(100cqh - 64px)}body.touch #map aside{flex:1 1 200px;max-width:330px}body.touch #legend{columns:2;column-gap:10px}body.touch #legend li{break-inside:avoid;font-size:13px}body.touch #map aside p{margin:2px 0 6px}#map aside{width:200px;flex:1 1 180px}#legend{list-style:none;padding:0;margin:8px 0 14px;font-size:17px}#legend li{display:flex;align-items:center;gap:9px;margin:4px 0}#legend i{width:24px;height:24px;border-radius:50%;color:#1a1024;font:800 15px/24px "Barlow Condensed",sans-serif;text-align:center;flex:none}
+</style>
+<div id="title" class="scr on"><h1>Six Years Gone</h1><p>Zwei Brüder, zwei Millionen, eine Nacht im Regen. Rafa hat sechs Jahre dafür gesessen. Nino gilt als tot. Jetzt ist Rafa zurück, und jemand hat gelogen.</p><div><button id="play" class="cta" disabled>Stadt wird gebaut …</button><button id="cont" class="cta alt" hidden>Weiterspielen</button><button id="nfr" class="cta alt">Mit Freunden spielen</button></div>
+<div id="keys"><span class="kb">WASD bewegen · Maus umsehen · Klick zuschlagen · E Aktion und Autos · Umschalt rennen · M Karte · V Kamera · Esc Pause</span><span class="to">Links laufen, rechts wischen zum Umsehen. Handy quer halten.</span></div></div>
+<div id="panel" class="scr"><div class="box"><h2 id="ptitle"></h2><p id="psub"></p><div id="plist"></div><button class="cta sm" id="pclose">Schließen</button></div></div>
+<div id="map" class="scr"><div class="box"><canvas id="bigmap" width="1000" height="1000"></canvas><aside><h2>Karte</h2><p>Tippe auf die Karte, um ein Ziel zu setzen.</p><ul id="legend"></ul><button class="cta sm" id="mapclose">Zurück</button></aside></div></div>
+<div id="menu" class="scr"><div class="box"><h2>Pause</h2><p id="mstat"></p><button class="cta sm alt" id="nmenu">Freunde</button>
+<div class="row"><label for="vVol">Lautstärke</label><input id="vVol" type="range" min="0" max="1" step=".05"></div><div class="row"><label for="vMus">Radio</label><input id="vMus" type="range" min="0" max="1" step=".05"></div><div class="row"><label for="vSen">Umsehen</label><input id="vSen" type="range" min=".3" max="2.2" step=".1"></div>
+<div class="row"><label>Grafik</label><div class="seg" id="qseg"><button data-q="niedrig">Niedrig</button><button data-q="mittel">Mittel</button><button data-q="hoch">Hoch</button></div></div>
+<dl id="kdl"><dt>Zu Fuß</dt><dd>WASD, Umschalt rennen, Leertaste springen, C Ausweichrolle, E Aktion</dd><dt>Kampf</dt><dd>Linksklick angreifen, Rechtsklick zielen, Q oder Mausrad Waffe, R nachladen</dd><dt>Fahren</dt><dd>W Gas, S Bremse, A/D lenken, Leertaste Handbremse, Umschalt Nitro, Linksklick schießen, H Hupe, R Radio, E aussteigen</dd><dt>Sonst</dt><dd>M Karte, V Kamera · Esc Pause</dd></dl>
+<button class="cta sm" id="resume">Weiter</button><button class="cta sm alt" id="unstuck">Wagen festgefahren?</button><button class="cta sm alt" id="reset">Neues Spiel</button><button class="cta sm alt" id="sauf">Spielstand übertragen</button></div></div>
+</div>
+<script src="js/three.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script src="js/konfig.js"></script><script src="js/core.js"></script><script src="js/gfx.js"></script><script src="js/world.js"></script><script src="js/region.js"></script><script src="js/orte.js"></script><script src="js/assets.js"></script><script src="js/chars.js"></script><script src="js/people1.js"></script><script src="js/people2.js"></script><script src="js/people3.js"></script><script src="js/cars.js"></script><script src="js/audio.js"></script><script src="js/fx.js"></script><script src="js/ai.js"></script><script src="js/mehr.js"></script><script src="js/innen.js"></script><script src="js/gangs.js"></script><script src="js/leben.js"></script><script src="js/stadt.js"></script><script src="js/film.js"></script><script src="js/drehbuch.js"></script><script src="js/missions.js"></script><script src="js/story.js"></script><script src="js/hud.js"></script><script src="js/direkt.js"></script><script src="js/netz.js"></script><script src="js/game.js"></script>
+</body>
+</html>

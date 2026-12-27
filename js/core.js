@@ -1,0 +1,96 @@
+'use strict';
+// ---------- Grundwerkzeuge ----------
+const TAU=Math.PI*2, PI=Math.PI;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+const damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
+const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
+const dampA=(a,b,k,dt)=>a+wrap(b-a)*(1-Math.exp(-k*dt));
+const dist2=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(1986);                       // Stadtaufbau: immer gleich
+const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const _colCache={};
+const C=h=>_colCache[h]||(_colCache[h]=new THREE.Color(h));
+const shade=(h,f)=>{const c=C(h);return{r:c.r*f,g:c.g*f,b:c.b*f}};
+const fmt=n=>'$'+Math.round(n).toLocaleString('de-DE');
+const $=id=>document.getElementById(id);
+
+// ---------- Mesh-Baukasten: sammelt Flächen und macht daraus ein einziges Mesh ----------
+class MB{
+  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[];this.m=null}
+  v(x,y,z,nx,ny,nz,u,v,c){
+    if(this.m){const e=this.m.elements;const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];
+      const NX=e[0]*nx+e[4]*ny+e[8]*nz,NY=e[1]*nx+e[5]*ny+e[9]*nz,NZ=e[2]*nx+e[6]*ny+e[10]*nz;const l=Math.hypot(NX,NY,NZ)||1;
+      x=X;y=Y;z=Z;nx=NX/l;ny=NY/l;nz=NZ/l}
+    this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,v);this.c.push(c.r,c.g,c.b);return this.p.length/3-1}
+  // a unten links, b unten rechts, c oben rechts, d oben links (von vorn gesehen)
+  quad(a,b,c,d,col,uv=[0,0,1,1],col2){
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    if(typeof col==='number')col=C(col);const top2=col2||col;
+    const i=this.v(...a,nx,ny,nz,uv[0],uv[1],col);this.v(...b,nx,ny,nz,uv[2],uv[1],col);this.v(...c,nx,ny,nz,uv[2],uv[3],top2);this.v(...d,nx,ny,nz,uv[0],uv[3],top2);
+    this.i.push(i,i+1,i+2,i,i+2,i+3);return this}
+  box(x0,y0,z0,x1,y1,z1,col,s=.25,skip=''){
+    if(typeof col==='number')col=C(col);const w=(x1-x0)*s,h=(y1-y0)*s,d=(z1-z0)*s;
+    this.quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],col,[0,0,w,h]);
+    this.quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],col,[0,0,w,h]);
+    this.quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],col,[0,0,d,h]);
+    this.quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],col,[0,0,d,h]);
+    if(!skip.includes('t'))this.quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],col,[0,0,w,d]);
+    if(!skip.includes('b'))this.quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],col,[0,0,w,d]);return this}
+  add(g,mat,col){ // vorhandene Geometrie einbacken
+    if(typeof col==='number')col=C(col);const old=this.m;this.m=mat?(old?old.clone().multiply(mat):mat):old;
+    const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,cc=g.attributes.color,b=this.p.length/3;
+    for(let k=0;k<p.count;k++)this.v(p.getX(k),p.getY(k),p.getZ(k),n.getX(k),n.getY(k),n.getZ(k),u?u.getX(k):0,u?u.getY(k):0,cc&&!col?{r:cc.getX(k),g:cc.getY(k),b:cc.getZ(k)}:col||C(0xffffff));
+    if(g.index)for(let k=0;k<g.index.count;k++)this.i.push(b+g.index.getX(k));else for(let k=0;k<p.count;k++)this.i.push(b+k);
+    this.m=old;return this}
+  cyl(x,y,z,r0,r1,h,col,seg=10){return this.add(new THREE.CylinderGeometry(r1,r0,h,seg),T(x,y+h/2,z),col)}
+  geometry(){const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);return g}
+}
+const T=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V3(sx,sy,sz));
+
+// ---------- Leinwand-Texturen ----------
+function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(!o.data)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an||4;return t}
+function speckle(g,w,h,n,a,dark=0,light=255){for(let i=0;i<n;i++){const v=R()<.5?dark:light;g.fillStyle=`rgba(${v},${v},${v},${R()*a})`;const s=1+R()*2;g.fillRect(R()*w,R()*h,s,s)}}
+function blotch(g,w,h,n,a,col='0,0,0',rmax=60){for(let i=0;i<n;i++){const x=R()*w,y=R()*h,r=10+R()*rmax;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;
+  const q=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x+ox-r,y+oy-r,r*2,r*2)}}}
+
+// ---------- Einstellungen & Spielstand ----------
+const Store={get(k,d){try{const v=localStorage.getItem('neonkueste.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('neonkueste.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('neonkueste.'+k)}catch(e){}}};
+const IS_TOUCH=matchMedia('(pointer:coarse)').matches||/[?&#]touch/.test(location.href);
+const SET=Object.assign({q:IS_TOUCH?'mittel':'hoch',vol:.8,music:.6,sens:1},Store.get('set',{}));
+
+// ---------- Statische Kollision im Raster ----------
+const CELL=20,Grid=new Map();
+function gridAdd(o,x0,z0,x1,z1){for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/CELL);i++)for(let j=Math.floor(z0/CELL);j<=Math.floor(z1/CELL);j++){const k=i*4096+j;let a=Grid.get(k);if(!a)Grid.set(k,a=[]);a.push(o)}}
+const Boxes=[];let BASE=0;
+function addBox(x0,z0,x1,z1,h=6,y0=0){h+=BASE;if(BASE&&!y0)y0=-90;const b={t:0,x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,y0,on:true,s:0};Boxes.push(b);gridAdd(b,b.x0,b.z0,b.x1,b.z1);return b}
+function addCirc(x,z,r,h=4,prop=null){h+=BASE;const c={t:1,x,z,r,h,prop,on:true,s:0};gridAdd(c,x-r,z-r,x+r,z+r);return c}
+let _stamp=0;const _q=[];
+function near(x,z,r){_q.length=0;_stamp++;const i1=Math.floor((x+r)/CELL),j1=Math.floor((z+r)/CELL);
+  for(let i=Math.floor((x-r)/CELL);i<=i1;i++)for(let j=Math.floor((z-r)/CELL);j<=j1;j++){const a=Grid.get(i*4096+j);if(a)for(const o of a)if(o.s!==_stamp&&o.on){o.s=_stamp;_q.push(o)}}return _q}
+// Strahl gegen Gebäude; liefert Entfernung oder Infinity
+function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.ceil(max/CELL)+1;_stamp++;
+  for(let s=0;s<=steps*2;s++){const t=Math.min(max,s*CELL/2),px=x+dx*t,pz=z+dz*t;if(t-CELL>best)break;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=Grid.get((Math.floor(px/CELL)+a)*4096+Math.floor(pz/CELL)+b);if(!l)continue;
+      for(const o of l){if(o.s===_stamp||!o.on)continue;o.s=_stamp;
+        if(o.t===0){let t0=0,t1=best;
+          if(Math.abs(dx)<1e-7){if(x<o.x0||x>o.x1)continue}else{let a=(o.x0-x)/dx,b=(o.x1-x)/dx;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
+          if(Math.abs(dz)<1e-7){if(z<o.z0||z>o.z1)continue}else{let a=(o.z0-z)/dz,b=(o.z1-z)/dz;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
+          if(Math.abs(dy)<1e-7){if(y<o.y0||y>o.h)continue}else{let a=(o.y0-y)/dy,b=(o.h-y)/dy;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
+          if(t0<=t1&&t0<best)best=t0;
+        }else if(circ){const ex=o.x-x,ez=o.z-z,L=dx*dx+dz*dz;if(L<1e-6)continue;const tt=(ex*dx+ez*dz)/L;if(tt<0||tt>best)continue;const d=Math.hypot(ex-dx*tt,ez-dz*tt);if(d<o.r&&y+dy*tt<o.h)best=Math.min(best,Math.max(0,tt-o.r))}}}}
+  return best>=max?Infinity:best}
+const los=(ax,az,bx,bz,y=1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
+// Kreis aus Hindernissen schieben
+function pushOut(o,r){let hit=false;for(const s of near(o.x,o.z,r+.5)){
+  if(s.t===0){if((o.y||0)>s.h-.05)continue;const cx=clamp(o.x,s.x0,s.x1),cz=clamp(o.z,s.z0,s.z1);let dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
+    if(d>=r)continue;hit=true;if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const a=[o.x-s.x0,s.x1-o.x,o.z-s.z0,s.z1-o.z],m=Math.min(...a);if(m===a[0])o.x=s.x0-r;else if(m===a[1])o.x=s.x1+r;else if(m===a[2])o.z=s.z0-r;else o.z=s.z1+r}
+  }else{const dx=o.x-s.x,dz=o.z-s.z,d=Math.hypot(dx,dz),m=r+s.r;if(d<m&&(o.y||0)<s.h){hit=true;if(d>1e-4){o.x=s.x+dx/d*m;o.z=s.z+dz/d*m}else o.x+=m}}}return hit}
