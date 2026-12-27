@@ -3,7 +3,7 @@
 // Jeder Wagen und jede Figur gehört genau einem Spieler. Nur er rechnet sie, alle anderen zeigen sie als Spiegel.
 // Wer näher dran ist, übernimmt. gid = Kennung, ow = Besitzstand (höher gewinnt, bei Gleichstand die kleinere Spielerkennung), nf = fremder Besitzer.
 const WST=['walk','act','flee','fight','cower','idle','talk','hands','innen','post','guard','cop','weg'];
-const WROL=['civ','thug','cop'],WGUN=[null,'pistol','shotgun','smg'],WREV={du:'x',bell:'b',geier:'g',kobra:'k',kohle:'h'},WREV2={x:'du',b:'bell',g:'geier',k:'kobra',h:'kohle'};
+const WROL=['civ','thug','cop'],WGUN=[null,'pistol','shotgun','smg','rifle','magnum'],WREV={du:'x',bell:'b',geier:'g',kobra:'k',kohle:'h'},WREV2={x:'du',b:'bell',g:'geier',k:'kobra',h:'kohle'};
 const Welt={E:new Map(),pre:Math.random().toString(36).slice(2,8),n:0,sq:0,rm:[],bann:new Map(),tr:new Map(),au:new Map(),pr:[],nA:0,nC:0,nS:0,eig:null,ptr:0,
   hier(){return G.inside&&Innen.cur?Math.round(Innen.cur.d.x)+','+Math.round(Innen.cur.d.z):''},
   freunde(){if(!Netz.an)return[];const h=this.hier(),o=[];for(const g of Netz.P.values())if(g.S.length&&G.now-g.seen<5&&!(g.fl&256)&&g.ins===h)o.push(g);return o},
@@ -86,6 +86,7 @@ const Welt={E:new Map(),pre:Math.random().toString(36).slice(2,8),n:0,sq:0,rm:[]
     case'w':if(Array.isArray(e[3]))for(const q of e[3].slice(0,12)){if(!Array.isArray(q))continue;const o=this.E.get(q[0]);if(!o||o.nf||o.gone)continue;const d=zahl(q[1],0,400);if(o.root&&o.t)G.damageCar(o,Math.min(d,80),'freund');else if(o.alive){if(g.a)G.schuetze=g.a;o.hurt(d,zahl(q[3],-3000,3000),zahl(q[4],-3000,3000),'freund',['gun','punch','car','boom'][q[2]|0]||'gun');if(o.alive&&o.role==='thug'&&!o.gang&&o.st==='guard')o.st='fight'}}break;
     case'H':if(P.alive&&G.state==='play'&&g.ins===h){const p=zahl(e[3],0,120),c=zahl(e[4],0,120);if(c&&P.car&&!P.car.netz)G.damageCar(P.car,c,'npc');if(p)G.hurtPlayer(p,zahl(e[5],-3000,3000),zahl(e[6],-3000,3000),'gun')}break;
     case'A':if(g.ins===h&&this.alarm)this.alarm.call(G,zahl(e[3],-3000,3000),zahl(e[4],-3000,3000),zahl(e[5],0,60));break;
+    case'b':{const x=zahl(e[3],-3000,3000),y=zahl(e[4],-60,400),z=zahl(e[5],-3000,3000);if(g.ins===h){Fx.boom(x,y+.4,z);Snd.play('boom',x,z)}break}
     case'p':if(Array.isArray(e[3]))for(const q of e[3].slice(0,14))if(Array.isArray(q)){const p=World.props[q[0]|0];if(p&&!p.down)this.brich(p,zahl(q[1],-60,60),zahl(q[2],-60,60))}break}},
   // ---------- Darstellen ----------
   frame(dt){if(!Netz.an||!this.E.size&&!Netz.P.size)return;const P=Player,now=performance.timeOrigin+performance.now(),h=this.hier(),film=G.state==='film';this.tick(dt,h);

@@ -13,18 +13,18 @@ const HUD={msgT:0,q:[],
   update(dt){const P=G.player;if(this.msgT>0){this.msgT-=dt;if(this.msgT<=0)$('msg').classList.remove('on')}if(this.subT>0){this.subT-=dt;if(this.subT<=0)$('sub').classList.remove('on')}
     this.mon=this.mon===undefined?G.money:Math.abs(G.money-this.mon)<1?G.money:damp(this.mon,G.money,7,dt);this.set('money',fmt(this.mon));
     const s=Police.stars,blink=s&&!Police.seen&&Police.unseen>1&&(G.time%.7)<.35;const key=s+(blink?'b':'')+(Police.pending.length?'p':'');if(this.sk!==key){this.sk=key;$('stars').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=s?(blink?'dim':'on'):''}">★</i>`).join('');$('stars').style.opacity=s||Police.pending.length?1:0}
-    const w=P.car&&P.weapon==='fists'?'IM FAHRZEUG':WEAPONS[P.weapon].name+(P.weapon==='fists'?'':'  '+P.mag[P.weapon]+' / '+P.ammo[P.weapon]);this.set('weapon',w);
+    const w=P.car&&P.weapon==='fists'?'IM FAHRZEUG':WEAPONS[P.weapon].name+(WEAPONS[P.weapon].nah?'':'  '+P.mag[P.weapon]+' / '+P.ammo[P.weapon]);this.set('weapon',w);
     $('hp').style.transform=`scaleX(${clamp(P.hp/100,0,1)})`;$('hp').className=P.hp<28?'low':'';$('ar').style.transform=`scaleX(${clamp(P.armor/100,0,1)})`;
     const d1=district(P.x,P.z),s1=street(P.x,P.z),d=G.inside?G.inside.d.name+'|'+district(G.inside.d.x,G.inside.d.z):d1+'|'+(s1===d1?SH[nearIdx(ZR,P.z)]:s1)+(P.x>-407?' · '+CITYNAME:'');if(d!==this.di){this.di=d;const e=$('dist'),q=d.split('|');e.textContent='';e.append(q[0]);const u=document.createElement('span');u.textContent=q[1];e.append(u);e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}
     const hh=Math.floor(G.hour),mi=Math.floor((G.hour%1)*60/10)*10;this.set('clock',String(hh).padStart(2,'0')+':'+String(mi).padStart(2,'0'));
     $('car').classList.toggle('on',!!P.car);if(P.car){const c=P.car;this.set('cname',c.t.name);this.set('gear',c.gear===0?'R':'D'+c.gear);this.set('kmh',Math.round(Math.abs(c.vf)*3.6)+'');$('rpm').style.transform=`scaleX(${clamp(c.rpm/6600,0,1)})`;$('nos').parentNode.style.opacity=1;$('nos').style.transform=`scaleX(${clamp(c.nos,0,1)})`;$('nos').className=c.nosOn?'hot':'';$('cdmg').style.transform=`scaleX(${clamp(c.hp/100,0,1)})`;$('cdmg').className=c.hp<35?'low':''}
-    $('cross').className=(G.aiming&&!P.car?'aim ':'')+(P.car||P.weapon==='fists'?'':'on')+(G.lockT?' lock':'');
+    $('cross').className=(G.aiming&&!P.car?'aim ':'')+(P.car||WEAPONS[P.weapon].nah||WEAPONS[P.weapon].scope&&G.aiming?'':'on')+(G.lockT?' lock':'');Waffen.hud(dt);
     const ev=$('evade');if(s&&!Police.seen&&Police.unseen>1){ev.classList.add('on');ev.firstElementChild.style.transform=`scaleX(${clamp(1-Police.unseen/Police.need(),0,1)})`}else ev.classList.remove('on');
-    $('bust').classList.toggle('on',Police.bust>.15);if(Police.bust>.15)$('bust').firstElementChild.style.transform=`scaleX(${clamp(Police.bust/1.5,0,1)})`;
+    $('bust').classList.toggle('on',Police.bust>.15);if(Police.bust>.15)$('bust').firstElementChild.style.transform=`scaleX(${clamp(Police.bust/Police.bustZ,0,1)})`;
     const pr=G.prompt;if(pr){this.set('ptext',pr.text);$('prompt').classList.add('on')}else $('prompt').classList.remove('on');
-    if(document.body.classList.contains('touch')){$('bE').classList.toggle('idle',!pr);$('bS').hidden=!P.car||P.weapon==='fists';this.set('bX',pr?'Aktion':'Raus');this.set('bA',P.weapon==='fists'?'Schlag':'Schuss')}
+    if(document.body.classList.contains('touch')){$('bE').classList.toggle('idle',!pr);$('bS').hidden=!P.car||!!(WEAPONS[P.weapon].nah||WEAPONS[P.weapon].wurf||WEAPONS[P.weapon].rakete||WEAPONS[P.weapon].scope);this.set('bX',pr?'Aktion':'Raus');this.set('bA',WEAPONS[P.weapon].nah?'Schlag':WEAPONS[P.weapon].wurf?'Werfen':'Schuss')}
     const m=Mission.cur;const ob=m?m.obj:null;$('obj').classList.toggle('on',!!ob);if(ob)this.set('objt',ob);const tm=m&&m.time!==undefined&&m.time!==null;$('timer').classList.toggle('on',!!tm);if(tm){const t=Math.max(0,m.time);this.set('timer',Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor(t%1*10));$('timer').classList.toggle('low',t<15)}
-    if(G.frame%2===0||dt===0)this.drawMini()},
+    if(G.frame%(Tempo.eco||Tempo.cpu?4:2)===0||dt===0)this.drawMini()},
   blips(){const o=[];for(const k in PLACES){const p=PLACES[k];o.push([p.x,p.z,p.blip,p.bc])}return o},
   drawMini(){if(G.inside)return Innen.mini(this.mm,300,186);const g=this.mm,W=300,H=186,P=G.player,r=W/2,ry=H*.58,z=P.car?lerp(1.05,.68,smooth(5,40,P.car.speed)):1.25,yaw=G.camYaw;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);g.save();g.fillStyle='#3b5f74';g.fillRect(0,0,W,H);
     g.translate(r,ry);g.rotate(yaw+PI);g.scale(z,z); // Karte: Norden = -z; Blickrichtung oben

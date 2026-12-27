@@ -161,7 +161,7 @@ REG.build=function(X){const{scene,M,inst,deco,tower,shopRow,facadeBox,wall,faces
     this.poolCk=null;Object.assign(PLACES,PLACES_REG)};
   this.ck=ck};
 // Sichtbarkeit nach Entfernung
-REG.tick=function(dt,force){const P=G.cam.position;this.vt=(this.vt||0)-dt;if(this.wheels)for(const w of this.wheels)w.rotation.z+=dt*.8;if(this.vt>0&&!force)return;this.vt=.35;const q=SET.q==='niedrig'?.6:SET.q==='mittel'?.8:1;const D=(o)=>dist2(o.x,o.z,P.x,P.z);
+REG.tick=function(dt,force){const P=G.cam.position;this.vt=(this.vt||0)-dt;if(this.wheels)for(const w of this.wheels)w.rotation.z+=dt*.8;if(this.vt>0&&!force)return;this.vt=.35;const q=(SET.q==='niedrig'?.6:SET.q==='mittel'?.8:1)*Tempo.sicht;const D=(o)=>dist2(o.x,o.z,P.x,P.z);
   let bud=force?99:2;for(const t of this.tiles){const d=Math.max(Math.abs(t.x-P.x),Math.abs(t.z-P.z));const nr=d<250*q+80;if(nr&&!t.near&&bud>0){t.near=this.mkTile(t);bud--}if(t.near&&d>620){G.scene.remove(t.near);t.near.geometry.dispose();t.near=null}const s=!!t.near&&nr;if(t.near)t.near.visible=s;t.far.visible=!s}
   for(const o of this.veg){const d=D(o),n=d<260*q+90;for(const m of o.near)m.visible=n;if(o.far)o.far.visible=!n&&d<1500}
   for(const o of this.meshes){const d=D(o);for(const m of o.big)m.visible=d<2300;for(const m of o.small)m.visible=d<520}

@@ -7,7 +7,7 @@ const FILMS={
  // ===== Prolog 1980 =====
  raub:{set:[15.2,60,0],at:[-4,4],hour:23.2,keepHour:true,regen:1,regenBleibt:1,clear:20,clearCars:24,hideCars:1,after:[13.6,57,PI],cast:{rafa:['hero',-1.2,.6,-1.2,{act:'smoke'}],nino:['nino',6,-22,0]},
   setup(f){f.kw=f.car('kron',-4.4,.4,PI,0x15181f);f.kw.lightsOn=true},shots:[
-   {cam:[-16,26,46,-9,6,-30],to:[-13,14,30,-6,3,-14],t:6.5,lin:1,still:1,fov:52,mood:4,card:['Mimosovic City','Eine Nacht im Regen, 1980']},
+   {cam:[-16,26,46,-9,6,-30],to:[-13,14,30,-6,3,-14],t:6.5,lin:1,still:1,fov:52,mood:4,card:['Mimosovic City','Eine heiße Nacht, 1980']},
    {cam:[-1.0,.5,6.2,-2.6,1.15,.2],to:[-.6,.9,5.0,-2.0,1.25,.3],t:4.8,fov:46,who:'rafa',off:1,say:'Ein Wagen. Zwei Millionen. Danach, hat Nino gesagt, sind wir frei.'},
    {cu:'rafa',d:1.15,side:-1,t:4.2,who:'rafa',off:1,say:'Mein Bruder hatte immer einen Plan. Nur nie einen für mich.'},
    {cam:[1.0,.9,-3.4,2.6,1.25,-16],to:[-.6,1.1,1.6,-.4,1.25,-8],t:3.4,fov:44,sfx:'ring',act:{nino:{set:[4,-20],go:[-1.0,-1.6,6.4]},rafa:{look:'nino',p:{}}}},

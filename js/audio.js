@@ -24,7 +24,7 @@ const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['WELLE 86 · Synt
   burst(o){if(!this.ok)return;const a=this.ac,t=a.currentTime+(o.d||0),s=a.createBufferSource();s.buffer=o.brown?this.brown:this.noise;const f=a.createBiquadFilter();f.type=o.t||'lowpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.l);f.Q.value=o.q||.8;const g=a.createGain();g.gain.setValueAtTime(Math.max(.0001,o.v),t);g.gain.exponentialRampToValueAtTime(.0008,t+o.l);s.connect(f);f.connect(g);g.connect(o.out||this.sfx);s.start(t,Math.random()*1.2,o.l+.05)},
   tone(o){if(!this.ok)return;const a=this.ac,t=(o.at||a.currentTime)+(o.d||0),s=a.createOscillator();s.type=o.t||'sine';s.frequency.setValueAtTime(o.f,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+o.l);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(o.v,t+(o.a||.004));g.gain.exponentialRampToValueAtTime(.0008,t+o.l);let q=s;if(o.lp){const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(o.lp,t);if(o.lp2)f.frequency.exponentialRampToValueAtTime(o.lp2,t+o.l);f.Q.value=o.lq||1;q.connect(f);q=f}q.connect(g);g.connect(o.out||this.sfx);if(o.rev)g.connect(this.verb);s.start(t);s.stop(t+o.l+.05)},
   vol(x,z,r=70){const p=G.cam;return clamp(1-dist2(x,z,p.position.x,p.position.z)/r,0,1)**1.6},
-  play(k,x,z,amt=1){if(!this.ok)return;const v=x===undefined?1:this.vol(x,z,k==='boom'||k==='pistol'||k==='shotgun'||k==='smg'?140:60);if(!(v>=.01))return;const b=o=>{o.v*=v;this.burst(o)},t=o=>{o.v*=v;this.tone(o)};
+  play(k,x,z,amt=1){if(!this.ok)return;const v=x===undefined?1:this.vol(x,z,/^(boom|pistol|shotgun|smg|magnum|rifle|sniper|rocket)$/.test(k)?140:60);if(!(v>=.01))return;const b=o=>{o.v*=v;this.burst(o)},t=o=>{o.v*=v;this.tone(o)};
     switch(k){
       case'knall':b({t:'lowpass',f:2200,f2:180,v:.5,l:.09});b({brown:1,f:900,f2:90,v:.5,l:.16});if(Math.random()<.6)b({f:1800,f2:200,v:.35,l:.07,d:.11});break;
       case'step':b({f:480+rnd(200),v:.1*amt,l:.07,brown:0});break;
@@ -33,6 +33,14 @@ const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['WELLE 86 · Synt
       case'pistol':b({f:5200,f2:420,v:.95,l:.2});t({t:'square',f:240,f2:55,v:.4,l:.09});b({brown:1,f:900,f2:120,v:.7,l:.5});break;
       case'smg':b({f:4200,f2:600,v:.6,l:.11});t({t:'square',f:300,f2:80,v:.25,l:.05});break;
       case'shotgun':b({f:3200,f2:200,v:1.2,l:.34});t({f:110,f2:34,v:.8,l:.25});b({t:'highpass',f:2400,v:.12,l:.05,d:.42});b({t:'highpass',f:2000,v:.14,l:.06,d:.56});break;
+      case'magnum':b({f:4200,f2:260,v:1.25,l:.3});t({t:'square',f:170,f2:40,v:.55,l:.14});b({brown:1,f:800,f2:70,v:1.1,l:.8});break;
+      case'rifle':b({f:5600,f2:500,v:.85,l:.13});t({t:'square',f:210,f2:60,v:.35,l:.06});b({brown:1,f:1000,f2:120,v:.6,l:.35});break;
+      case'sniper':b({f:6500,f2:300,v:1.4,l:.3});t({f:120,f2:30,v:.8,l:.25});b({brown:1,f:1200,f2:60,v:1.4,l:1.5});b({t:'highpass',f:2400,v:.13,l:.05,d:.5});b({t:'highpass',f:2000,v:.14,l:.06,d:.66});break;
+      case'rocket':b({t:'bandpass',f:700,f2:2600,q:.8,v:1.1,l:.9});b({brown:1,f:900,f2:120,v:1.3,l:1.1});break;
+      case'granate':case'schlaeger':break;
+      case'holz':b({t:'bandpass',f:1100,f2:500,q:3,v:.7,l:.09});break;
+      case'treff':t({t:'square',f:1500,f2:1100,v:.07,l:.05,lp:4000});break;
+      case'aus':t({t:'triangle',f:900,f2:300,v:.24,l:.16});t({t:'square',f:1700,v:.05,l:.05,lp:4000});break;
       case'click':b({t:'highpass',f:3000,v:.2,l:.03});break;case'reload':b({t:'highpass',f:2600,v:.22,l:.04});b({t:'bandpass',f:1500,v:.3,l:.06,d:.35});b({t:'highpass',f:2600,v:.25,l:.04,d:.62});break;
       case'ric':t({f:2400+rnd(900),f2:700,v:.07,l:.2});b({t:'highpass',f:3500,v:.14,l:.05});break;
       case'crash':b({f:2600,f2:180,v:.35+amt*.6,l:.25+amt*.35});b({brown:1,f:600,f2:60,v:.7*amt+.2,l:.4});t({f:90,f2:32,v:.6*amt,l:.25});if(amt>.35)for(let i=0;i<5;i++)b({t:'bandpass',f:3200+rnd(3500),q:7,v:.25*amt,l:.1+rnd(.2),d:.03+rnd(.25)});break;
