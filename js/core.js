@@ -15,7 +15,7 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const _colCache={};
 const C=h=>_colCache[h]||(_colCache[h]=new THREE.Color(h));
 const shade=(h,f)=>{const c=C(h);return{r:c.r*f,g:c.g*f,b:c.b*f}};
-const fmt=n=>'$'+Math.round(n).toLocaleString('de-DE');
+const fmt=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const $=id=>document.getElementById(id);
 
 // ---------- Mesh-Baukasten: sammelt Flächen und macht daraus ein einziges Mesh ----------

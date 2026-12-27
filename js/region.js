@@ -62,8 +62,8 @@ REG.terrain=function(){const S=this.S,nx=this.nx=Math.round((this.X1-this.X0)/S)
     for(let k=0;k<n-1;k++){const[ax,az]=e.P[k],[bx,bz]=e.P[k+1];for(let s=0;s<3;s++){const u=s/3,x=lerp(ax,bx,u),z=lerp(az,bz,u),y=lerp(Y[k],Y[k+1],u),R0=e.t?14:46;const i0=Math.max(0,Math.floor((x-R0-this.X0)/S)),i1=Math.min(nx-1,Math.ceil((x+R0-this.X0)/S)),j0=Math.max(0,Math.floor((z-R0-this.Z0)/S)),j1=Math.min(nz-1,Math.ceil((z+R0-this.Z0)/S));
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(this.X0+i*S-x,this.Z0+j*S-z),q=j*nx+i;if(d<D[q]){D[q]=d;RH[q]=y}}}}}
   for(let q=0;q<H.length;q++)if(D[q]<46&&!(D[q]>13&&tl(this.X0+(q%nx)*S,this.Z0+Math.floor(q/nx)*S)?.[1]===0))H[q]=lerp(RH[q],H[q],smooth(8.5,44,D[q]));
-  for(const[x,z,r0]of this.spots){const nb=this.near(x,z),y=nb.d<r0+14?this.h(nb.x,nb.z):this.h(x,z);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const d=Math.max(Math.abs(this.X0+i*S-x),Math.abs(this.Z0+j*S-z)),q=j*nx+i;if(d>r0+26||D[q]<8.5)continue;H[q]=lerp(y,H[q],smooth(r0,r0+25,d)*smooth(8,14,D[q])+(D[q]<14?0:0))}}};
-REG.tankL=[[-612,184.5,1],[-1378,-431,1]];REG.hofL=[[-770,60],[-1130,40],[-840,-330],[-1090,-420]];REG.klub=[-1255,-238];REG.spots=[[REG.klub[0],REG.klub[1]+6,27,1],...REG.tankL.map(p=>[p[0]+4,p[1],22,.8]),...REG.hofL.map(p=>[p[0]+8,p[1],38,1])];
+  for(const[x,z,r0,,s4]of this.spots){const nb=this.near(x,z),y=nb.d<r0+14||s4?this.h(nb.x,nb.z):this.h(x,z);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const d=Math.max(Math.abs(this.X0+i*S-x),Math.abs(this.Z0+j*S-z)),q=j*nx+i;if(d>r0+26||D[q]<8.5)continue;H[q]=lerp(y,H[q],smooth(r0,r0+25,d)*smooth(8,14,D[q])+(D[q]<14?0:0))}}};
+REG.tankL=[[-612,184.5,1],[-1378,-431,1]];REG.hofL=[[-770,60],[-1130,40],[-840,-330],[-1090,-420]];REG.klub=[-1255,-238];REG.spots=[[REG.klub[0],REG.klub[1]+6,27,1],...REG.tankL.map(p=>[p[0]+4,p[1],22,.8]),...REG.hofL.map(p=>[p[0]+8,p[1],38,1]),[-735,705,82,1,1]];
 REG.y0b=x=>{const t=(x+560)/153;return lerp(3,0,smooth(0,1,t))+3.4*Math.sin(clamp(t,0,1)*PI)};
 
 // ---------- Wegsuche ----------
