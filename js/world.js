@@ -111,6 +111,7 @@ function buildWorld(scene){
   const mrect=(x0,z0,x1,z1,c)=>{mg.fillStyle=c;mg.fillRect(mp(x0),mp(z0),ml(x1-x0),ml(z1-z0))};
   mrect(-460,-460,460,460,'#3b5f74');mrect(-413,-413,318,413,'#c4c6c7');mrect(312,-413,372,413,'#cdbb90');
 
+  _rs=502101782; // gleicher Stadtplan auf jedem Gerät
   // --- Chunks ---
   const chunks={};const ck=(i,j)=>{const k=(i>>1)+','+(j>>1);return chunks[k]||(chunks[k]={deco:new MB,tower:new MB,ribbon:new MB,shop:new MB,sign:new MB,plain:new MB,neon:new MB,walk:new MB,grass:new MB,pool:new MB})};
   const STONE=[[0xd9cfbc,0x2f4a38],[0xc9bda6,0x6a2f2a],[0xe4ddcf,0x2a3a52],[0xb8a88e,0x3a3f3c],[0xd2c4b0,0x7a5a30],[0xeae6dc,0x2f4a38],[0xc4beb2,0x44505a]],BRICK=[[0x9c5a44,0x2f4a38],[0x86503f,0xd8d0c0],[0xa86c50,0x2a3a52],[0x7a5546,0x6a2f2a],[0xb08a6c,0x33383a]],COAST=[[0xe6cfc0,0x5a8a86],[0xd3dcd2,0xb0785a],[0xe9dfc4,0x7a6a58],[0xcfd8de,0x54707e],[0xead9c8,0x9a5a4a],[0xe8e6de,0x4a7a74],[0xdccbb4,0x6a7a86]],GLAS=[[0xb9bcbc,0x44484c],[0xcac4b8,0x3c4248],[0xa8aeb2,0x34393e],[0xd4cfc4,0x50483e]];

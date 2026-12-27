@@ -8,7 +8,7 @@ const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
 const dampA=(a,b,k,dt)=>a+wrap(b-a)*(1-Math.exp(-k*dt));
 const dist2=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const R=rng(1986);                       // Stadtaufbau: immer gleich
+let _rs=1986,_tn=0;const R=()=>{_rs=_rs+0x6D2B79F5|0;let s=_rs,t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};                       // Stadtaufbau: immer gleich
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -55,7 +55,7 @@ class MB{
 const T=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V3(sx,sy,sz));
 
 // ---------- Leinwand-Texturen ----------
-function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
+function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),rs=_rs;_rs=9000+(++_tn)*77;draw(g,w,h);_rs=rs;
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(!o.data)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an||4;return t}
 function speckle(g,w,h,n,a,dark=0,light=255){for(let i=0;i<n;i++){const v=R()<.5?dark:light;g.fillStyle=`rgba(${v},${v},${v},${R()*a})`;const s=1+R()*2;g.fillRect(R()*w,R()*h,s,s)}}
 function blotch(g,w,h,n,a,col='0,0,0',rmax=60){for(let i=0;i<n;i++){const x=R()*w,y=R()*h,r=10+R()*rmax;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;

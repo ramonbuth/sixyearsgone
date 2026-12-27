@@ -16,7 +16,7 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     r.onPeers(c=>{for(const q of c.peers)if(!q.sameTab&&q.kind==='viewer')this.ein(q);for(const q of c.left)this.weg(q.peer);const m=c.peers.find(q=>q.sameTab);if(m)this.me=m.peer},()=>{this.room=null;this.stat('Verbindung beendet. Lade das Spiel neu, um wieder dabei zu sein.')});return true})()},
   // Nur zum Ausprobieren: zwei Fenster auf demselben Gerät (#lokal)
   probe(){const id='t'+Math.random().toString(36).slice(2,10),bc=new BroadcastChannel('sixyears'),L=new Map();let cb=null,me={};const all=()=>[{peer:id,sameTab:true,kind:'viewer',presence:me},...L.values()];const send=()=>bc.postMessage(JSON.stringify({id,me}));bc.onmessage=e=>{const d=JSON.parse(e.data);if(d.bye){L.delete(d.id);cb&&cb({peers:all(),left:[{peer:d.id}]});return}L.set(d.id,{peer:d.id,sameTab:false,kind:'viewer',presence:d.me});cb&&cb({peers:all(),left:[]})};addEventListener('pagehide',()=>bc.postMessage(JSON.stringify({id,bye:1})));return{presence(p){me={...me,...p};send();return Promise.resolve()},onPeers(f){cb=f;setTimeout(()=>f({peers:all(),left:[]}),0)},connected:()=>true}},
-  ruf(t,to,...a){this.en++;this.ev.push([this.en,t,to||0,...a]);this.evT=G.now;if(this.ev.length>10)this.ev.shift();this.sT=0},
+  ruf(t,to,...a){this.en++;this.ev.push([this.en,t,to||0,...a]);this.evT=G.now;if(this.ev.length>16)this.ev.shift();this.sT=0},
   // ---------- Senden ----------
   senden(dt){this.sT=(this.sT||0)-dt;if(!this.room||!this.an||this.sT>0)return;const P=Player,c=P.car;if(this.ev.length&&G.now-this.evT>4)this.ev=[];
     if(c&&!c.netz&&this.mein!==c)this.mein=c;const m=this.mein;if(m&&(Cars.indexOf(m)<0||m.dead&&m.deadT>30||m!==c&&dist2(m.x,m.z,P.x,P.z)>140))this.mein=null;
@@ -24,7 +24,7 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     const fl=(c?1:0)|(P.weapon!=='fists'&&(Input.aim||Input.fire||P.cd>-.9)&&!c?2:0)|(P.air?4:0)|(!P.alive?8:0)|(P.roll>0?16:0)|(P.gl?32:0)|(P.weapon==='fists'&&P.cd>-2.2?64:0)|(P.down>.3?128:0)|(film?256:0)|(Mission.cur?512:0)|(G.state==='menu'||G.state==='panel'||G.state==='map'?1024:0);
     const o={n:this.name,k:this.kind,f:this.farbe,t:Math.round(performance.timeOrigin+performance.now()),p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.va||0),fl,Math.round(P.hp),['fists','pistol','shotgun','smg'].indexOf(P.weapon),r(G.aiming?-G.camPitch+.1:0),this.sn,P.punch>0?1+P.combo:0],i:ins,v:this.pvp?1:0,o:this.ko,h:[r(G.hour),Gfx.rain>.5?1:0],e:this.ev,m:c&&c.netz?c.netz.peer:0};
     const w=this.mein;o.c=w?[w.id,w.key,w.col,r(w.x),r(w.y),r(w.z),Math.round(w.yaw*1000)/1000,r(w.vx),r(w.vz),r(w.steer),(w===c?1:0)|(w.brake?2:0)|(w.nosOn?4:0)|(w.siren?8:0)|(w.dead?16:0)|(w.lightsOn?32:0),r(w.pitch),r(w.roll+(w.ln||0)),w.look.stripe,w.look.rim,w.look.glow]:null;
-    const t=Gangs.at(P.x,P.z);o.r=t&&t.k>0?[t.id,Math.round(t.k)]:null;o.g=this.lauf||null;o.x=this.ruft||null;
+    const t=Gangs.at(P.x,P.z);o.r=t&&t.k>0?[t.id,Math.round(t.k)]:null;o.g=this.lauf||null;o.x=this.ruft||null;{const w=Welt.paket(),R0=this.room.L,um=!R0||[...R0.values()].some(p=>p.um&&!p.offen);if(w&&!um&&w===this.wL)o.w=null;else o.w=w;this.wL=w}
     this.room.presence(o).catch(()=>{})},
   // ---------- Empfangen ----------
   ein(q){const d=q.presence;if(!d||!Array.isArray(d.p)||!this.an)return;let g=this.P.get(q.peer);const now=performance.timeOrigin+performance.now();
@@ -35,15 +35,16 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     const c=Array.isArray(d.c)&&CT[d.c[1]]&&d.c[1]!=='base'?d.c:null;if(c&&g.bann!==c[0]){a.c={id:zahl(c[0],0,1e9),x:zahl(c[3],-3000,3000),y:zahl(c[4],-60,400),z:zahl(c[5],-3000,3000),yaw:zahl(c[6],-50,50),vx:zahl(c[7],-120,120),vz:zahl(c[8],-120,120),st:zahl(c[9],-1,1),fl:zahl(c[10],0,255)|0,pi:zahl(c[11],-1.2,1.2),ro:zahl(c[12],-1.2,1.2)};g.cd=[a.c.id,String(c[1]),zahl(c[2],0,0xffffff,0x888888)|0,[c[13],c[14],c[15]].map(v=>typeof v==='number'&&isFinite(v)?v:null)]}else{g.cd=null;if(!c)g.bann=null}
     const S=g.S;while(S.length&&S[S.length-1].t>=a.t)S.pop();S.push(a);if(S.length>14)S.shift();
     if(Array.isArray(d.e))for(const e of d.e){if(!Array.isArray(e))continue;const k=zahl(e[0],0,1e9);if(k<=g.last)continue;g.last=k;if(!e[2]||e[2]===this.me)this.tat(g,e)}
+    Welt.ein(g,d.w);
     if(g.neu){g.neu=0;HUD.toast(g.name,'ist in der Stadt','good');Snd.play('check')}},
-  tat(g,e){const P=Player,a=e[3];switch(e[1]){
+  tat(g,e){Welt.tat(g,e);const P=Player,a=e[3];switch(e[1]){
     case'h':if(this.pvp&&g.pvp&&P.alive&&G.state==='play'&&!G.inside===!g.ins){this.von=[g.peer,G.now];const w=e[4]?1:.62;G.hurtPlayer(zahl(a,0,60)*w,g.x,g.z,e[4]?'crash':'gun');if(!P.alive)this.ruf('k',g.peer)}break;
     case'k':this.ko++;HUD.toast('Treffer','Du hast '+g.name+' erwischt','good');Snd.play('win');break;
     case'd':if(this.pvp&&g.pvp){const c=P.car&&!P.car.netz?P.car:this.mein;if(c)G.damageCar(c,zahl(a,0,60),'freund')}break;
     case'n':{const c=this.mein;if(c&&c.id===a&&c!==P.car){this.mein=null;c.keep=false;c.remove();HUD.msg(g.name+' hat deinen Wagen genommen.')}break}
     case't':{const s=wort(a,80);if(s){HUD.say(g.name,s,5);Snd.voice&&Snd.voice(140,s,.6);g.txt=[s,G.now]}break}
     case'$':{const n=zahl(a,0,1000)|0;if(n){G.pay(n);HUD.toast('+'+fmt(n),'von '+g.name,'good');Snd.play('win')}break}
-    case'r':{const t=Gangs.T.find(q=>q.id===a);if(t&&!t.hq&&t.g!=='du'&&Gangs.at(P.x,P.z)===t){t.k=100;t.w=3;t.heiss=G.time+5}break}}},
+    case'r':{const t=Gangs.T.find(q=>q.id===a);if(t&&!t.hq&&t.g!=='du'&&Gangs.at(P.x,P.z)===t&&!Mission.cur){t.k=100;t.w=3;t.heiss=G.time+5}else if(t&&!t.hq)Welt.gewonnen(t);break}}},
   weg(id){const g=this.P.get(id);if(!g)return;this.leer(g);this.P.delete(id);if(g.name){HUD.msg(g.name+' ist gegangen.')}},
   leer(g){if(g.a){if(g.a.h.root.parent!==G.scene)G.scene.add(g.a.h.root);g.a.remove();g.a=null}this.carWeg(g);if(g.tag){G.scene.remove(g.tag);g.tag.material.map.dispose();g.tag.material.dispose();g.tag=null}},
   carWeg(g){const c=g.car;if(!c)return;if(Player.car===c)Player.leave(true);if(g.a&&g.a.h.root.parent===c.bod)this.raus(g.a.h);for(const q of this.P.values())if(q.a&&q.a.h.root.parent===c.bod)this.raus(q.a.h);c.remove();g.car=null;g.sitz=null},
@@ -70,7 +71,7 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
         h.pose(dt,{v:g.v,air:!!(A.fl&4)&&!(A.fl&32),aim:!!(A.fl&2),two:g.wp==='smg'||g.wp==='shotgun',pitch:g.pt,down:a.dn>.02?a.dn:0,seed:.3,punch:g.pu||0,punchArm:g.pa,hit:a.hit,fight:!!(A.fl&64),roll:0,recoil:a.rc,phone:!!(A.fl&1024)})}
       if(g.schuss){const y=(im&&wagen?wagen.y+.9:g.y+1.42),s=Math.sin(g.yaw),c2=Math.cos(g.yaw),cp=Math.cos(g.pt),mx=g.x+s*.75,mz=g.z+c2*.75;Fx.part({x:mx,y,z:mz,l:.05,s:1.1,s2:.7,a:1,c:[1,.8,.4],add:1});if(!im){Fx.tracer(mx,y,mz,mx+s*cp*40,y+Math.sin(g.pt)*40,mz+c2*cp*40);a.rc=1}Snd.play(g.wp==='fists'?'pistol':g.wp,g.x,g.z);g.schuss=0}
       this.schild(g,im&&wagen?wagen.y+(wagen.t.bike?1.9:1.75):g.y+2.12,d)}
-    this.gleich(dt)},
+    Welt.frame(dt);this.gleich(dt)},
   schild(g,y,d){const txt=g.name+(g.fl&512?' · Auftrag':'');if(!g.tag||g.tagT!==txt+g.pvp){if(g.tag){G.scene.remove(g.tag);g.tag.material.map.dispose()}const cv=document.createElement('canvas');cv.width=384;cv.height=72;const c=cv.getContext('2d');c.font='italic 800 44px "Barlow Condensed",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=9;c.lineJoin='round';c.strokeStyle='rgba(8,10,18,.85)';c.strokeText(txt,192,38,360);c.fillStyle=g.pvp&&this.pvp?'#ff6a6a':g.farbe;c.fillText(txt,192,38,360);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;const s=g.tag=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,toneMapped:false}));s.renderOrder=20;G.scene.add(s);g.tagT=txt+g.pvp}
     const s=g.tag,k=clamp(d,4.5,130)*.13;s.visible=d<150&&G.state!=='film';s.material.color.setScalar(1.5+World.night*2.2);s.position.set(g.x,y+.04+k*.24,g.z);s.scale.set(k*5.33*.55,k*.55,1)},
   // ---------- Gemeinsame Zeit, gemeinsamer Revierkampf ----------
@@ -117,5 +118,5 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     P.shoot=function(W){Z.sn++;return sh.call(this,W)};const cg=G.carGun;G.carGun=function(c,dt){const w=P.weapon,n=P.mag[w];cg.call(this,c,dt);if(P.weapon===w&&P.mag[w]<n)Z.sn++};
     Gangs.karte=function(g,X,Y,s,name){ka.call(this,g,X,Y,s,name);if(!Z.an)return;for(const q of Z.P.values()){if(q.fort||q.ins)continue;const x=X(q.x,q.z),y=Y(q.x,q.z),r=name?11:7;g.fillStyle=q.farbe;g.strokeStyle='#10141e';g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.stroke();if(name){g.font='800 22px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=5;g.strokeText(q.name,x,y-16);g.fillText(q.name,x,y-16)}}};
     G.render=function(){Z.frame();if(Z.figT&&!P.car&&P.st!=='enter'){Z.figT=0;Z.figur()}return re.call(this)};
-    const t1=Stadt.revier;Stadt.revier=function(dt){const t=Gangs.at(P.x,P.z),g=t&&t.g;t1.call(this,dt);if(Z.an&&t&&g!=='du'&&t.g==='du')Z.ruf('r',0,t.id)};G.now=performance.now()/1000}
+    const t1=Stadt.revier;Stadt.revier=function(dt){const t=Gangs.at(P.x,P.z),g=t&&t.g;t1.call(this,dt);if(Z.an&&t&&g!=='du'&&t.g==='du')Z.ruf('r',0,t.id)};G.now=performance.now()/1000;Welt.init()}
 };

@@ -9,7 +9,7 @@ const Direkt={
     const roh=(t,e,p)=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:t,event:e,payload:p,ref:String(++ref)}))};
     const ruf=d=>roh(topic,'broadcast',{type:'broadcast',event:'s',payload:{...d,von:id}});
     const weg=p=>{if(!L.has(p.id))return;L.delete(p.id);clearTimeout(p.uhr);try{p.pc&&p.pc.close()}catch(e){}melde(p.id)};
-    const hoer=(p,s)=>{if(typeof s!=='string'||s.length>6000)return;try{const d=JSON.parse(s);if(d&&typeof d==='object'){p.presence=d;p.t=Date.now();melde()}}catch(e){}};
+    const hoer=(p,s)=>{if(typeof s!=='string'||s.length>24000)return;try{const d=JSON.parse(s);if(d&&typeof d==='object'){p.presence=d;p.t=Date.now();melde()}}catch(e){}};
     const kanal=(p,dc)=>{p.dc=dc;dc.onopen=()=>{p.offen=true;p.um=false;clearTimeout(p.uhr);try{dc.send(JSON.stringify(me))}catch(e){}};dc.onmessage=e=>hoer(p,e.data);dc.onclose=()=>{p.offen=false}};
     const neu=p=>{if(p.pc){try{p.pc.close()}catch(e){}}p.offen=false;if(!window.RTCPeerConnection){p.um=true;return null}const pc=p.pc=new RTCPeerConnection({iceServers:this.ice});pc.onconnectionstatechange=()=>{if(p.pc!==pc)return;if(pc.connectionState==='failed'||pc.connectionState==='closed'){p.offen=false;p.um=true}};pc.ondatachannel=e=>kanal(p,e.channel);return pc};
     const gesammelt=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,2500);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});

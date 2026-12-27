@@ -37,7 +37,7 @@ const Traffic={slots:[],t:0,
     let g=0;while(g++<6&&a.idx<a.path.length-3){const p=a.path[a.idx],q=a.path[a.idx+1];const dx=q.x-p.x,dz=q.z-p.z;if((c.x-p.x)*dx+(c.z-p.z)*dz>dx*dx+dz*dz)a.idx++;else break}
     const v=c.speed,RC=a.race,pv=q=>RC?(q.jn?RC.turn:q.stop||q.v<11?RC.v*.78:RC.v):q.v;const la=Math.min(a.path.length-1,a.idx+1+Math.round((2.6+v*.42)/2.5)),T0=a.path[la];const e=wrap(Math.atan2(T0.x-c.x,T0.z-c.z)-c.yaw);I.st=clamp(e*2.4,-1,1);
     let vt=a.panic>0?19:pv(a.path[a.idx]);if(a.panic>0)a.panic-=dt;for(let k=1;k<(RC?20:9)&&a.idx+k<a.path.length;k++){const p=a.path[a.idx+k];const w=pv(p);if(w<vt)vt=Math.min(vt,Math.sqrt(w*w+2*(RC?6.5:3.6)*Math.max(0,k*2.5-2)))}
-    let red=false;if(!(a.panic>0)&&!RC)for(let k=0;k<11&&a.idx+k<a.path.length;k++){const p=a.path[a.idx+k];if(p.stop){const ph=sigPhase(p.stop[0],p.stop[1],G.time),d=k*2.5;if(ph===2||ph===1&&d>v*1.0){vt=Math.min(vt,Math.sqrt(2*4.2*Math.max(0,d-1.2)));red=true;if(d<2.5)vt=0}break}}
+    let red=false;if(!(a.panic>0)&&!RC)for(let k=0;k<11&&a.idx+k<a.path.length;k++){const p=a.path[a.idx+k];if(p.stop){const ph=sigPhase(p.stop[0],p.stop[1],Welt.uhr()),d=k*2.5;if(ph===2||ph===1&&d>v*1.0){vt=Math.min(vt,Math.sqrt(2*4.2*Math.max(0,d-1.2)));red=true;if(d<2.5)vt=0}break}}
     // Hindernisse entlang des Weges
     let gap=99,who=null;if(RC){for(const o of Cars){if(o===c||o.dead)continue;const[lx,lz]=c.local(o.x,o.z);if(lz>-1&&lz<9+v*.7&&Math.abs(lx)<2.5&&o.speed<v+2)I.st=clamp(I.st+(lx>0?-1:1)*(1-lz/(10+v*.7))*.55,-1,1)}}else if(a.ign<=0){const N=Math.min(a.path.length-a.idx,5+Math.ceil(v*1.1));const test=(x,z,r,own)=>{const d0=dist2(x,z,c.x,c.z);if(d0>38)return;const[lx,lz]=c.local(x,z);if(lz<-.5)return;for(let k=0;k<N;k++){const p=a.path[a.idx+k];if((p.x-x)**2+(p.z-z)**2<r*r){const gg=lz-c.L2-own;if(gg<gap){gap=gg;return 1}break}}};
       for(const o of Cars){if(o===c)continue;const d=dist2(o.x,o.z,c.x,c.z);if(d>36)continue;const f=[o.fx,o.fz];let h=0;for(const q of[-.62,0,.62])if(test(o.x+f[0]*o.L2*q,o.z+f[1]*o.L2*q,2.05,1.4))h=1;if(h)who=o}
@@ -45,8 +45,8 @@ const Traffic={slots:[],t:0,
     if(gap<30){const vo=who&&who.t?Math.max(0,(who.vx*c.fx+who.vz*c.fz)):0;vt=Math.min(vt,Math.max(0,vo*.9)+Math.sqrt(2*3.8*Math.max(0,gap-2.2)));if(gap<1.6)vt=0}
     if(v<.6&&!red){a.stuck+=dt;if(a.stuck>4&&a.ign<=0){a.ign=1.6;a.stuck=1;if(Math.random()<.5)Snd.play('horn2',c.x,c.z)}}else if(v>2)a.stuck=0;if(a.ign>0){a.ign-=dt;if(!c.boss&&!RC)vt=Math.min(vt,4.5)}
     a.wait=v<.6?(a.wait||0)+dt:0;const er=vt-v;I.th=er>.3?clamp(er*.35,.15,RC?1:.8):0;I.br=er<-.8?clamp(-er*.35,.12,1):vt<.2&&v>.05?.6:0;if(c.vf<-.3)I.th=.5},
-  update(dt){const P=G.player,px=P.x,pz=P.z;this.t-=dt;if(this.t<=0){this.t=.28;let n=0;for(const c of Cars.slice()){if(c.keep||c===P.car)continue;const d=dist2(c.x,c.z,px,pz);if(c.ai){n++;if(d>195||(c.ai.wait>14&&!G.inView(c.x,c.z)&&d>40)){c.remove();n--}}else if(c.slot){if(d>150&&!c.touched){c.slot.car=null;c.remove()}else if(d>190){c.slot.car=null;c.remove()}}else if(!c.police&&d>130&&!G.inView(c.x,c.z))c.remove()}
-      if(n<this.budget()*(G.hour<5?.6:1))this.spawn(px,pz);
+  update(dt){const P=G.player,px=P.x,pz=P.z;this.t-=dt;if(this.t<=0){this.t=.28;let n=0;for(const c of Cars.slice()){if(c.keep||c.nf||c===P.car)continue;const d=dist2(c.x,c.z,px,pz);if(d>100&&Welt.nah(c.x,c.z)){if(c.ai)n++;continue}if(c.ai){n++;if(d>195||(c.ai.wait>14&&!G.inView(c.x,c.z)&&d>40)){c.remove();n--}}else if(c.slot){if(d>150&&!c.touched){c.slot.car=null;c.remove()}else if(d>190){c.slot.car=null;c.remove()}}else if(!c.police&&d>130&&!G.inView(c.x,c.z))c.remove()}
+      if(n+Welt.nA<this.budget()*(G.hour<5?.6:1))this.spawn(px,pz);
       const rad=SET.q==='niedrig'?80:120;let pk=Cars.filter(c=>c.slot).length;for(const s of this.slots){if(s.car||s.used>G.time||pk>(SET.q==='niedrig'?8:16))continue;const d=dist2(s.x,s.z,px,pz);if(d<rad&&(d>48||!G.started||!G.inView(s.x,s.z))&&(d>70||!G.inView(s.x,s.z)||!G.started)&&!Cars.some(c=>dist2(c.x,c.z,s.x,s.z)<5.5)){const t=CT[s.key];const c=new Car(G.scene,s.key,s.x,s.z,s.yaw,t.cols[s.ci%t.cols.length]);c.slot=s;s.car=c;if(s.gang)c.gang=s.gang;pk++}}}
     for(const c of Cars)if(c.ai&&!c.dead)this.drive(c,dt);else if(!c.driver&&c!==P.car){c.in.th=c.in.st=c.in.hb=0;c.in.br=0}}
 };
@@ -56,7 +56,7 @@ const PIN=3.1;
 const cornerPos=(i,j,a,b)=>{const x=BX(i),z=BZ(j);return[a?x[1]-PIN:x[0]+PIN,b?z[1]-PIN:z[0]+PIN]};
 let actorId=0;
 class Ped{
-  constructor(role,kind,x,z){this.id=++actorId;this.role=role;this.h=new Human(G.scene,kind);this.x=x;this.z=z;this.y=groundY(x,z);this.yaw=rnd(TAU);this.vx=this.vz=this.vy=0;this.v=0;this.hp=role==='cop'?70:role==='thug'?60:40;this.maxhp=this.hp;this.st='walk';this.t=0;this.down=0;this.downT=0;this.hit=0;this.punch=0;this.onFoot=true;this.cd=rnd(1);this.sp=rnd(1.15,1.7);this.gun=null;this.recoil=0;this.brave=Math.random()<.22;this.seed=rnd(-1,1);this.face=0;this.stuck=0;this.phone=Math.random()<.15;this.lx=x;this.lz=z;this.r=.32;if(/^(civ|beach)/.test(kind)){this.h.tint(Math.floor(Math.random()*8));this.h.root.scale.setScalar(rnd(.955,1.045))}G.actors.push(this)}
+  constructor(role,kind,x,z){this.id=++actorId;this.role=role;this.h=new Human(G.scene,kind);this.x=x;this.z=z;this.y=groundY(x,z);this.yaw=rnd(TAU);this.vx=this.vz=this.vy=0;this.v=0;this.hp=role==='cop'?70:role==='thug'?60:40;this.maxhp=this.hp;this.st='walk';this.t=0;this.down=0;this.downT=0;this.hit=0;this.punch=0;this.onFoot=true;this.cd=rnd(1);this.sp=rnd(1.15,1.7);this.gun=null;this.recoil=0;this.brave=Math.random()<.22;this.seed=rnd(-1,1);this.face=0;this.stuck=0;this.phone=Math.random()<.15;this.lx=x;this.lz=z;this.r=.32;if(/^(civ|beach)/.test(kind)){this.h.tint(this.tn=Math.floor(Math.random()*8));this.h.root.scale.setScalar(rnd(.955,1.045))}G.actors.push(this)}
   get alive(){return this.hp>0}
   remove(){if(this.gone)return;this.gone=true;this.h.dispose(G.scene);const k=G.actors.indexOf(this);if(k>=0)G.actors.splice(k,1)}
   goTo(x,z,sp,dt){const d=dist2(x,z,this.x,this.z);if(d<.05){this.want=0;return 0}this.yaw=dampA(this.yaw,Math.atan2(x-this.x,z-this.z),7,dt);this.want=sp;return d}
@@ -79,7 +79,7 @@ class Ped{
       else if(this.st==='idle'){this.t-=dt;if(!this.act&&!this.beach)this.act=pick(['smoke','phone','schau','cross','schau']),this.hold=this.act==='smoke'?'kippe':null;if(this.t<=0){this.act=null;this.hold=null;this.st='walk';this.nav=this.nav}}
       else if(this.beach){if(!this.tgt||dist2(this.x,this.z,...this.tgt)<1){this.tgt=[this.beach===2?rnd(322,356):rnd(309.5,316),clamp(this.z+rnd(-45,45),-390,390)];if(Math.random()<.4){this.st='idle';this.t=rnd(3,9)}}this.goTo(...this.tgt,this.sp,dt)}
       else if(this.x<-412)REG.pedStep(this,dt);
-      else{if(!this.nav)this.pickCorner();const a=this.nav,c=cornerPos(a.i,a.j,a.a,a.b);if(a.cross){const g=(a.cross.i+a.cross.j)%2,ph=sigPhase(g,a.cross.ns,G.time),st=(a.cross.ns?(G.time+(g?11:0)):(G.time+(g?11:0)+11))%SIG_T;if(!a.go){if(ph===0&&st<3.2)a.go=1;else return}}
+      else{if(!this.nav)this.pickCorner();const a=this.nav,c=cornerPos(a.i,a.j,a.a,a.b);if(a.cross){const g=(a.cross.i+a.cross.j)%2,uh=Welt.uhr(),ph=sigPhase(g,a.cross.ns,uh),st=(a.cross.ns?(uh+(g?11:0)):(uh+(g?11:0)+11))%SIG_T;if(!a.go){if(ph===0&&st<3.2)a.go=1;else return}}
         const d=this.goTo(c[0],c[1],a.cross?this.sp*1.45:this.sp,dt);if(d<.9){a.cross=null;a.go=0;this.pickCorner();if(Math.random()<.12){this.st='idle';this.t=rnd(4,11)}}else if(this.stuck>1.4){this.stuck=0;a.cross=null;a.go=0;this.pickCorner()}}
       // Autos ausweichen
       if(P.car&&P.car.speed>6){const c=P.car,d=dist2(c.x,c.z,this.x,this.z);if(d<17){const[lx,lz]=c.local(this.x,this.z);if(lz>0&&Math.abs(lx)<2.6&&this.st!=='flee'&&(this.dodge=(this.dodge||0)+dt)>.18){this.st='flee';this.t=2.6;this.fx=c.x+(lx>0?-1:1)*Math.cos(c.yaw)*4;this.fz=c.z-(lx>0?-1:1)*Math.sin(c.yaw)*4;if(Math.random()<.4)Snd.play('scream',this.x,this.z)}}else this.dodge=0}}
@@ -109,8 +109,8 @@ const Peds={t:0,budget(){return SET.q==='niedrig'?9:SET.q==='mittel'?15:22},
   spawn(px,pz){if(px<-430){const s=REG.pedSpawn(px,pz);if(!s)return null;const p=new Ped('civ','civ'+Math.floor(rnd(CIVS.length)),s.x,s.z);return p}const beach=px>210&&Math.random()<.45;for(let q=0;q<10;q++){let x,z,kind='civ'+Math.floor(rnd(CIVS.length)),b=0;if(beach){b=Math.random()<.55?2:1;x=b===2?rnd(322,356):rnd(309.5,316);z=pz+rnd(-90,90);if(Math.abs(z)>390)continue;if(b===2||Math.random()<.5)kind='beach'+Math.floor(rnd(BEACHERS.length))}
       else{const i=clamp(Math.floor((px+rnd(-90,90)+400)/100),0,6),j=clamp(Math.floor((pz+rnd(-90,90)+400)/100),0,7),a=cornerPos(i,j,0,0),c=cornerPos(i,j,1,1),t=Math.random();if(Math.random()<.5){x=lerp(a[0],c[0],t);z=Math.random()<.5?a[1]:c[1]}else{z=lerp(a[1],c[1],t);x=Math.random()<.5?a[0]:c[0]}}
       const d=dist2(x,z,px,pz);if(d<14||d>105||(d<62&&G.started&&G.inView(x,z)))continue;let bad=false;for(const s of near(x,z,.6))if(s.t===0?(x>s.x0-.4&&x<s.x1+.4&&z>s.z0-.4&&z<s.z1+.4):dist2(x,z,s.x,s.z)<s.r+.4)bad=true;if(bad)continue;const p=new Ped('civ',kind,x,z);p.beach=b;return p}},
-  update(dt){const P=G.player;this.t-=dt;if(this.t<=0){this.t=.22;let n=0;for(const p of G.actors.slice()){if(!p.role||p.keep)continue;const d=dist2(p.x,p.z,P.x,P.z);if(p.role==='civ'){n++;if(d>125||(!p.alive&&p.deadT>16&&!G.inView(p.x,p.z))||p.deadT>45){p.remove();n--}}else if(!p.alive&&p.deadT>14&&(!G.inView(p.x,p.z)||p.deadT>40))p.remove()}
-      const b=this.budget()*(G.hour<5||G.hour>23?.55:1);if(n<b)this.spawn(P.x,P.z)}
+  update(dt){const P=G.player;this.t-=dt;if(this.t<=0){this.t=.22;let n=0;for(const p of G.actors.slice()){if(!p.role||p.keep||p.nf)continue;const d=dist2(p.x,p.z,P.x,P.z);if(p.alive&&d>90&&Welt.nah(p.x,p.z,110)){if(p.role==='civ')n++;continue}if(p.role==='civ'){n++;if(d>125||(!p.alive&&p.deadT>16&&!G.inView(p.x,p.z))||p.deadT>45){p.remove();n--}}else if(!p.alive&&p.deadT>14&&(!G.inView(p.x,p.z)||p.deadT>40))p.remove()}
+      const b=this.budget()*(G.hour<5||G.hour>23?.55:1);if(n+Welt.nC<b)this.spawn(P.x,P.z)}
     for(const p of G.actors.slice())if(p.role&&!p.ins)p.update(dt)}
 };
 
@@ -118,7 +118,7 @@ const Peds={t:0,budget(){return SET.q==='niedrig'?9:SET.q==='mittel'?15:22},
 const Police={heat:0,stars:0,unseen:0,seen:false,lx:0,lz:0,t:0,pending:[],bust:0,th:[0,1,2.5,5,9,14],
   add(h,what){const o=this.stars;this.heat=Math.min(18,this.heat+h);let s=0;for(let k=1;k<=5;k++)if(this.heat>=this.th[k])s=k;if(h>0&&s<1){s=1;this.heat=Math.max(this.heat,1)}this.stars=Math.max(o,s);this.unseen=0;this.lx=G.player.x;this.lz=G.player.z;if(this.stars>o){Snd.play('star');HUD.flashStars();if(o===0)HUD.msg((what?what+': ':'')+'Die Polizei sucht dich!')}},
   setStars(n){if(n>this.stars){this.heat=Math.max(this.heat,this.th[n]);this.stars=n;this.unseen=0;this.lx=G.player.x;this.lz=G.player.z;Snd.play('star');HUD.flashStars()}},
-  clear(m){if(this.stars&&m)HUD.msg(m);this.heat=0;this.stars=0;this.unseen=0;this.bust=0;this.pending.length=0;for(const c of Cars)if(c.police){c.siren=false;c.chase=false}for(const a of G.actors)if(a.role==='cop'){a.aiming=false}},
+  clear(m){if(this.stars&&m)HUD.msg(m);this.heat=0;this.stars=0;this.unseen=0;this.bust=0;this.pending.length=0;for(const c of Cars)if(c.police&&!c.nf){c.siren=false;c.chase=false}for(const a of G.actors)if(a.role==='cop'){a.aiming=false}},
   crime(h,x,z,vict,what){if(h<=0)return;const P=G.player;if(this.stars>0){if(this.seen||h>=2)this.add(h*.8,what);else this.add(h*.35,what);return}
     if(h>=2){this.add(h,what);return}const small=h<.4;
     for(const c of Cars)if(c.police&&!c.dead&&dist2(c.x,c.z,x,z)<55&&los(c.x,c.z,x,z)){this.add(h,what);return}for(const a of G.actors)if(a.role==='cop'&&a.alive&&dist2(a.x,a.z,x,z)<45){this.add(h,what);return}
@@ -152,9 +152,9 @@ const Police={heat:0,stars:0,unseen:0,seen:false,lx:0,lz:0,t:0,pending:[],bust:0
     let s=false;for(const c of Cars)if(c.police&&c.crew&&!c.dead&&dist2(c.x,c.z,P.x,P.z)<70&&los(c.x,c.z,P.x,P.z,1.2)){s=true;break}if(!s)for(const a of G.actors)if(a.role==='cop'&&a.alive&&!a.down&&dist2(a.x,a.z,P.x,P.z)<50&&los(a.x,a.z,P.x,P.z)){s=true;break}
     if(!s&&G.heli&&this.stars&&dist2(G.heli.x,G.heli.z,P.x,P.z)<48&&!(Math.abs(P.z)<8.5&&P.x<93))s=true;this.seen=s;
     if(this.stars>0){if(s){this.unseen=0;this.lx=P.x;this.lz=P.z}else{this.unseen+=dt;if(this.unseen>this.need())this.clear('Du hast die Polizei abgehängt.')}}
-    this.t-=dt;const cars=Cars.filter(c=>c.police&&!c.dead);if(this.t<=0){this.t=1.4;const want=[0,1,2,3,4,5][this.stars];if(cars.filter(c=>c.crew||dist2(c.x,c.z,P.x,P.z)<45).length<want)this.spawnCar();
+    this.t-=dt;const cars=Cars.filter(c=>c.police&&!c.dead&&!c.nf);if(this.t<=0){this.t=1.4;const want=[0,1,2,3,4,5][this.stars];if(cars.filter(c=>c.crew||dist2(c.x,c.z,P.x,P.z)<45).length<want)this.spawnCar();
       for(const c of cars){const d=dist2(c.x,c.z,P.x,P.z);if(c===P.car||c.keep)continue;if(d>(this.stars?185:110)&&!G.inView(c.x,c.z)||d>240)c.remove();else if(!this.stars&&c.crew&&!c.ai){this.toPatrol(c)}}
-      for(const a of G.actors.slice())if(a.role==='cop'&&(dist2(a.x,a.z,P.x,P.z)>(this.stars?95:50)&&!G.inView(a.x,a.z)))a.remove();
+      for(const a of G.actors.slice())if(a.role==='cop'&&!a.nf&&(dist2(a.x,a.z,P.x,P.z)>(this.stars?95:50)&&!G.inView(a.x,a.z)))a.remove();
       if(!this.stars&&!cars.length&&Math.random()<.03){const c=this.spawnCar();if(c)this.toPatrol(c)}}
     for(const c of cars){if(c===P.car)continue;if(this.stars&&c.ai){c.ai=null}if(!c.ai)this.carThink(c,dt)}
     // Verhaftung
