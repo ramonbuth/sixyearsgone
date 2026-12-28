@@ -22,6 +22,6 @@ const Tempo={s:0,an:true,ms:16.7,L:[],ruhe:4,gut:0,sperre:0,wart:25,ab:null,ziel
     this.ab=null;if(this.probe&&now-this.probe>=14){this.probe=0;this.wart=Math.max(20,this.wart*.7)}
     if(m<17.6||m<this.ziel*.88){this.gut+=m*48/1000;if(this.gut>9&&now>this.sperre&&!this.probe&&this.s>-1&&(this.s>0||(devicePixelRatio||1)>this.max()*1.05)){this.gut=0;this.probe=now;this.wechsel(this.s-1)}}else this.gut=0},
   // Schatten in der Nähe müssen nicht in jedem Bild neu gezeichnet werden
-  schatten(){const s=World.sun.shadow;s.autoUpdate=false;if(G.show||G.state==='film'||G.frame%this.sch===0||this.lz!==G.state){s.needsUpdate=true;this.lz=G.state}},
+  schatten(){const s=World.sun.shadow;s.autoUpdate=false;if(G.show||G.state==='film'||this.s<5&&Player.car&&Player.car.speed>2||G.frame%this.sch===0||this.lz!==G.state){s.needsUpdate=true;this.lz=G.state}},
   menge(){return this.cpu||this.eco?.7:1}
 };
