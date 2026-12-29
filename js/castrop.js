@@ -44,7 +44,7 @@ CAS.strasse=function(x,z){const n=this.nah(x,z);if(n.d<20&&n.e.nm)return n.e.nm;
 
 // ---------- In die Region einhängen ----------
 {const R0={};for(const k of['y','wet','townAt','near','route','lane','extend','spawn','pedSpawn','pedStep','tick','build','finish'])R0[k]=REG[k];const c=z=>z>1350;
- REG.y=function(x,z){return c(z)?0:R0.y.call(this,x,z)};CAS.y=()=>0;CAS.h=()=>0;
+ REG.y=function(x,z){return c(z)?CAS.steigH(x,z):R0.y.call(this,x,z)};CAS.y=()=>0;CAS.h=()=>0;
  REG.wet=function(x,z){return c(z)?!CAS.drin(x,z,13):R0.wet.call(this,x,z)};
  REG.townAt=function(x,z,m=0){return c(z)?CAS.drin(x,z,m)?CAS.town:null:R0.townAt.call(this,x,z,m)};
  REG.near=function(x,z,n){return c(z)?CAS.nah(x,z,n):R0.near.call(this,x,z,n)};
@@ -58,6 +58,7 @@ CAS.strasse=function(x,z){const n=this.nah(x,z);if(n.d<20&&n.e.nm)return n.e.nm;
  REG.tick=function(dt,force){R0.tick.call(this,dt,force);CAS.sicht()};
  const d0=district;district=function(x,z){return c(z)?CAS.ort(x,z):d0(x,z)}}
 CAS.torM=[12.4,34];CAS.torC=[0,0];
+CAS.steigP=CASDAT.steig.map(v=>{const P=CAS.pts(v),x=P.map(p=>p[0]),z=P.map(p=>p[1]);return[Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),P]});CAS.steigH=(x,z)=>{for(const s of CAS.steigP)if(x>s[0]&&x<s[2]&&z>s[1]&&z<s[3]&&polyIn(s[4],x,z))return .32;return 0};
 CAS.netz();
 {const D=CAS.D,b=D.markt,n=CAS.nah(b[0]+30,b[1]+60);const e=CAS.edges.filter(e=>e.nm==='Am Markt'&&e.L>25).sort((p,q)=>q.L-p.L)[0]||n.e,p=CAS.at(e,e.L/2);CAS.torE=e;CAS.torC=[p.x,p.z]}
 
@@ -227,7 +228,7 @@ CAS.karte=function(HA){const D=this.D,m=this.map=document.createElement('canvas'
 // ---------- Boden, Ladeschluss und laufender Betrieb ----------
 CAS.boden=function(scene){const D=this.D,M=World.mat,s=new THREE.Texture(this.bild||document.createElement('canvas'));s.colorSpace=THREE.NoColorSpace;s.generateMipmaps=false;s.minFilter=s.magFilter=THREE.LinearFilter;s.wrapS=s.wrapT=THREE.ClampToEdgeWrapping;s.needsUpdate=true;
   const kl=tex(512,512,(g,w,h)=>{const r=rng(6);g.fillStyle='#6a625a';g.fillRect(0,0,w,h);for(let y=0,q=0;y<h;y+=32,q++)for(let x=-32;x<w;x+=64){const v=r();g.fillStyle=`rgb(${148+v*46|0},${118+v*40|0},${102+v*38|0})`;g.fillRect(x+(q%2)*32+1.5,y+1.5,61,29);g.fillStyle='rgba(255,240,220,.10)';g.fillRect(x+(q%2)*32+2,y+2,60,3)}speckle(g,w,h,16000,.12);blotch(g,w,h,20,.10,'40,34,28',70)},{an:8});
-  const m=this.mB=new THREE.MeshStandardMaterial({map:M.road.map,normalMap:M.road.normalMap,normalScale:new THREE.Vector2(.45,.45),roughness:.9});Gfx.wetten(m,[.4,.5],'cas');const w0=m.onBeforeCompile;m.onBeforeCompile=q=>{w0(q);Object.assign(q.uniforms,{cS:{value:s},cK:{value:kl},cW:{value:M.walk.map},cG:{value:M.grass.map}});q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cS,cK,cW,cG;float grK;').replace('float wetK=gWet*','float wetK=gWet*(1.-grK)*').replace('#include <map_fragment>',`
+  const m=this.mB=new THREE.MeshStandardMaterial({map:M.road.map,normalMap:M.road.normalMap,normalScale:new THREE.Vector2(.45,.45),roughness:.9});Gfx.wetten(m,[.4,.5],'cas');const w0=m.onBeforeCompile;m.onBeforeCompile=q=>{w0(q);Object.assign(q.uniforms,{cS:{value:s},cK:{value:kl},cW:{value:M.walk.map},cG:{value:M.grass.map},cSn:Pott.sn});q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D cS,cK,cW,cG;uniform float cSn;float grK;').replace('float wetK=gWet*','float wetK=gWet*(1.-grK)*').replace('#include <map_fragment>',`
     vec2 cu=(vWp.xz-vec2(${D.x0.toFixed(1)},${D.z0.toFixed(1)}))/vec2(${D.w.toFixed(1)},${D.h.toFixed(1)});vec3 sd=vec3(-5.,-5.,5.);if(cu.x>.0005&&cu.y>.0005&&cu.x<.9995&&cu.y<.9995)sd=(texture2D(cS,vec2(cu.x,1.-cu.y)).rgb*255.-128.)/127.*5.;
     float aa=clamp(length(fwidth(vWp.xz))*.6,.02,1.5);float n1=gn(vWp.xz*.9),n2=gn(vWp.xz*.13+5.);float rd=sd.r,pf=sd.g,gr=sd.b+(n1-.5)*.5;
     float fR=smoothstep(-aa,aa,rd),fP=smoothstep(-aa,aa,pf),fG=smoothstep(-aa-.1,aa+.1,gr);
@@ -235,7 +236,8 @@ CAS.boden=function(scene){const D=this.D,M=World.mat,s=new THREE.Texture(this.bi
     float pz=smoothstep(-2.4,-3.6,rd);vec3 wk=texture2D(cW,vWp.xz/3.1).rgb*.92,kk=texture2D(cK,vWp.xz/2.3).rgb;vec3 pk=mix(wk,kk,pz);
     vec3 col=mix(hof,gs,fG);col=mix(col,pk,fP);col=mix(col,as,fR);
     float st=smoothstep(-.19-aa,-.19+aa,rd)*(1.-smoothstep(-aa*.8,aa*.8,rd))*step(-.6,pf);vec2 kf=fract(vWp.xz*1.0);col=mix(col,vec3(.52,.51,.48)*(.86+.2*n1),st*(1.-smoothstep(.4,1.4,aa)));float ri=smoothstep(0.,aa,rd)*(1.-smoothstep(.28,.28+aa,rd));col*=1.-.30*ri;
-    grK=fG*(1.-fP)*(1.-fR);diffuseColor.rgb*=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,grK);')};m.customProgramCacheKey=()=>'casboden';
+    float gv=fG*(1.-fP)*(1.-fR);if(cSn>.01){float h=gn(vWp.xz*.35)*.6+gn(vWp.xz*1.7)*.4;float sR=smoothstep(.60,.80,h)*.42+smoothstep(1.1,.15,rd)*.55,sP=smoothstep(.36,.70,h)*.82,s=mix(mix(mix(.82,1.,fG),sP,fP),sR,fR)*cSn;col=mix(col,vec3(.52,.56,.63)*(.80+.18*n1+.20*n2),s);gv=max(gv,s*.8);}
+    grK=gv;diffuseColor.rgb*=col;`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,grK);')};m.customProgramCacheKey=()=>'casboden';
   const x0=D.x0-700,x1=D.x0+D.w+700,z0=1360,z1=D.z0+D.h+700,b=new MB,n=8;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=lerp(x0,x1,i/n),c=lerp(x0,x1,(i+1)/n),d=lerp(z0,z1,j/n),e=lerp(z0,z1,(j+1)/n);b.quad([a,0,e],[c,0,e],[c,0,d],[a,0,d],0xffffff,[a/9,-e/9,c/9,-d/9])}const o=this.bod=new THREE.Mesh(b.geometry(),m);o.receiveShadow=true;o.layers.enable(1);scene.add(o);
   const W=new MB;for(const v of D.wasser){const P=this.pts(v),c=C(0x24383c),b0=W.p.length/3;for(const p of P)W.v(p[0],.03,p[1],0,1,0,0,0,c);for(const[a,q,w]of THREE.ShapeUtils.triangulateShape(P.map(p=>new THREE.Vector2(...p)),[])){const A=P[a],B=P[q],E=P[w];(B[1]-A[1])*(E[0]-A[0])-(B[0]-A[0])*(E[1]-A[1])>0?W.i.push(b0+a,b0+q,b0+w):W.i.push(b0+a,b0+w,b0+q)}}if(W.i.length){this.wa=new THREE.Mesh(W.geometry(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.08,metalness:.1}));scene.add(this.wa)}
   // Kartenrand: hier ist Schluss
@@ -263,7 +265,7 @@ CAS.slots=function(){const r=rng(911),K=['kombi','sedan','fuchs','foerster','bul
 Object.assign(CAS,{
   init(){PLACES.castrop={x:this.torM[0],z:this.torM[1],yaw:-PI/2,kind:'zone',label:'Nach Castrop-Rauxel',bc:'#5aa0ff'};PLACES.mimosovic={x:this.torC[0],z:this.torC[1],yaw:0,kind:'zone',label:'Nach Mimosovic City',bc:'#5aa0ff'};
     const mp=Mehr.prompt;Mehr.prompt=function(set,c,s){if((s||!c)&&!Mission.cur){const P=Player;if(dist2(P.x,P.z,...CAS.torM)<6)set('Nach Castrop-Rauxel fahren',()=>CAS.reise(1));else if(dist2(P.x,P.z,...CAS.torC)<6)set('Nach Mimosovic City fahren',()=>CAS.reise(0))}return mp.call(this,set,c,s)};
-    const re=G.respawn;G.respawn=function(){const c=CAS.hier(Player.z)&&!G.inside,k=G.overP;re.call(this);if(c)CAS.setz(k==='klinik'?'hospital':'markt')};
+    const re=G.respawn;G.respawn=function(){const c=CAS.hier(Player.z)&&!G.inside,k=G.overP;re.call(this);if(c)CAS.setz(k==='klinik'?'hospital':'wache')};
     const b=document.createElement('button');b.id='caz';b.className='cta alt';b.textContent='Castrop-Rauxel';b.onclick=()=>{const w=!!Store.get('save',null),n=G.noIntro;G.noIntro=1;CAS.los=1;G.start(w);CAS.los=0;G.noIntro=n;this.setz('markt');this.voll();setTimeout(()=>HUD.toast('Castrop-Rauxel','Altstadt bis Erin-Park'),500)};{const n=$('nfr'),z=document.createElement('div');z.style.cssText='display:flex;gap:8px;width:min(420px,80vw)';n.before(z);z.append(n,b);for(const e of[n,b])e.style.cssText+=';flex:1 1 auto;min-width:0;width:auto;white-space:nowrap;padding-left:12px;padding-right:12px'}
     const f=document.createElement('p');f.id='osm';f.textContent='Karte Castrop-Rauxel: © OpenStreetMap-Mitwirkende';f.style.cssText='font:500 13px/1.3 "Barlow Condensed",sans-serif;opacity:.7;margin:6px 0 0';$('keys').after(f)},
   orte:{markt:d=>[d.brunnen[0]-1,d.brunnen[1]+7.5,PI],hospital:d=>[d.x0+d.w*.525,d.z0+d.h*.70,0]},

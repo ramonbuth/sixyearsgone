@@ -6,7 +6,7 @@ const Fx={parts:[],
 #define GK ${add?'1.5':'1.'}
 void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(c.rgb*GK,c.a*a);\n#include <colorspace_fragment>\n}`});
       const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=add?6:5;if(add)o.layers.enable(1);scene.add(o);return{o,p,c,s,n:0,max,g,m}};
-    this.add=mk(700,true);this.alp=mk(560,false);
+    this.add=mk(1400,true);this.alp=mk(560,false);
     const S=this.sk={max:900,n:0,p:new Float32Array(900*12),a:new Float32Array(900*4)};const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(S.p,3).setUsage(THREE.DynamicDrawUsage));g.setAttribute('al',new THREE.BufferAttribute(S.a,1).setUsage(THREE.DynamicDrawUsage));const ix=[];for(let k=0;k<900;k++)ix.push(k*4,k*4+1,k*4+2,k*4+2,k*4+1,k*4+3);g.setIndex(ix);
     S.m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6,side:THREE.DoubleSide,vertexShader:`attribute float al;varying float a;void main(){a=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float a;void main(){gl_FragColor=vec4(.03,.03,.035,a);}`}));S.m.frustumCulled=false;S.m.renderOrder=1;scene.add(S.m);S.g=g;
     this.tr=[];const tg=new THREE.BufferGeometry();this.tp=new Float32Array(32*6);this.tc=new Float32Array(32*6);tg.setAttribute('position',new THREE.BufferAttribute(this.tp,3).setUsage(THREE.DynamicDrawUsage));tg.setAttribute('color',new THREE.BufferAttribute(this.tc,3).setUsage(THREE.DynamicDrawUsage));this.tl=new THREE.LineSegments(tg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));this.tl.frustumCulled=false;scene.add(this.tl);
@@ -14,7 +14,7 @@ void main(){float a=texture2D(map,gl_PointCoord).a;gl_FragColor=vec4(c.rgb*GK,c.
     const sh=this.sh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-PI/2),blobMat,90);blobMat.map=World.glowTex;sh.frustumCulled=false;sh.renderOrder=1;scene.add(sh)},
   put(L,x,y,z,s,r,g,b,a){if(L.n>=L.max)return;const k=L.n++;L.p[k*3]=x;L.p[k*3+1]=y;L.p[k*3+2]=z;L.c[k*4]=r;L.c[k*4+1]=g;L.c[k*4+2]=b;L.c[k*4+3]=a;L.s[k]=s},
   glow(x,y,z,s,c,a){if(Gfx.on)a*=.7;this.put(this.add,x,y,z,s,c.r,c.g,c.b,a)},
-  part(o){if(this.parts.length>560)this.parts.shift();o.t=0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;this.parts.push(o)},
+  part(o){if(this.parts.length>1000)this.parts.shift();o.t=0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;this.parts.push(o)},
   smoke(x,y,z,o={}){this.part(Object.assign({x,y,z,vx:rnd(-.5,.5),vy:rnd(.4,1),vz:rnd(-.5,.5),l:rnd(.7,1.3),s:.5,s2:2.2,a:.28,c:[.85,.85,.86],g:0},o))},
   sparks(x,y,z,n,sp=5,c=[1,.75,.3]){for(let k=0;k<n;k++)this.part({x,y,z,vx:rnd(-sp,sp),vy:rnd(.5,sp),vz:rnd(-sp,sp),l:rnd(.2,.55),s:.09,s2:.03,a:1,c,g:13,add:1})},
   debris(x,y,z,n,c,sp=4){for(let k=0;k<n;k++)this.part({x,y,z,vx:rnd(-sp,sp),vy:rnd(1,sp),vz:rnd(-sp,sp),l:rnd(.5,1.1),s:.14,s2:.1,a:.95,c,g:12})},

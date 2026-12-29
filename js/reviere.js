@@ -31,6 +31,7 @@ const Reviere={akt:null,rauch:[],aus:Store.get('ausbau',{}),
     const F=Gangs.T.filter(t=>!t.hq);for(const t of F)t.bl=[];
     // Häuserblocks: jede Zelle gehört dem nächsten Revier
     const Z=[];for(let i=0;i<XR.length-1;i++)for(let j=0;j<ZR.length-1;j++)Z.push([XR[i],ZR[j],XR[i+1],ZR[j+1],0]);for(const q of REG.townL)for(const b of q.blocks)Z.push([b[0]-6.5,b[1]-6.5,b[2]+6.5,b[3]+6.5,1]);
+    for(let x=CASDAT.x0;x<CASDAT.x0+CASDAT.w-20;x+=52)for(let z=CASDAT.z0;z<CASDAT.z0+CASDAT.h-20;z+=52)Z.push([x,z,x+52,z+52,1]);
     for(const b of Z){let n=null,bd=1e9;const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2;for(const t of F){if((t.x<-407)!==!!b[4])continue;const drin=t.post.some(p=>p.x>b[0]&&p.x<b[2]&&p.z>b[1]&&p.z<b[3])||t.x>b[0]&&t.x<b[2]&&t.z>b[1]&&t.z<b[3],d=dist2(cx,cz,t.x,t.z)/(t.r+12)-(drin?.5:0);if(d<1&&d<bd){bd=d;n=t}}if(n)n.bl.push(b)}
     for(const t of F){this.rand(t);this.lager(t,scene);this.schilder(t,scene);const S=Traffic.slots.filter(s=>!s.gang&&this.drin(t,s.x,s.z)).map(s=>[s,Math.min(...t.post.map(p=>dist2(p.x,p.z,s.x,s.z)).concat(dist2(t.hold.x,t.hold.z,s.x,s.z)))]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(q=>q[0]);t.sl=S;for(const s of S)s.k0=s.key}},
   drin(t,x,z,m=0){for(const b of t.bl)if(x>b[0]-m&&x<b[2]+m&&z>b[1]-m&&z<b[3]+m)return true;return false},
