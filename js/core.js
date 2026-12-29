@@ -73,6 +73,10 @@ function gridAdd(o,x0,z0,x1,z1){for(let i=Math.floor(x0/CELL);i<=Math.floor(x1/C
 const Boxes=[];let BASE=0;
 function addBox(x0,z0,x1,z1,h=6,y0=0){h+=BASE;if(BASE&&!y0)y0=-90;const b={t:0,x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,y0,on:true,s:0};Boxes.push(b);gridAdd(b,b.x0,b.z0,b.x1,b.z1);return b}
 function addCirc(x,z,r,h=4,prop=null){h+=BASE;const c={t:1,x,z,r,h,prop,on:true,s:0};gridAdd(c,x-r,z-r,x+r,z+r);return c}
+// Hausgrundriss mit beliebigen Ecken; außen liegt links der Kante a nach b
+function addPoly(P,h=6,y0=-1){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,A=0;P.forEach((p,k)=>{const q=P[(k+1)%P.length];A+=p[0]*q[1]-q[0]*p[1];x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});if(A>0)P=P.slice().reverse();const o={t:2,P,x0,z0,x1,z1,h,y0,on:true,s:0};gridAdd(o,x0,z0,x1,z1);return o}
+function polyIn(P,x,z){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function randPoly(P,x,z){let bd=1e9,r=null;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz||1e-6,t=clamp(((x-a[0])*dx+(z-a[1])*dz)/l,0,1),px=a[0]+dx*t,pz=a[1]+dz*t,d=(px-x)**2+(pz-z)**2;if(d<bd-1e-6){bd=d;r=[px,pz,-dz/Math.sqrt(l),dx/Math.sqrt(l)]}}r.push(Math.sqrt(bd));return r}
 let _stamp=0;const _q=[];
 function near(x,z,r){_q.length=0;_stamp++;const i1=Math.floor((x+r)/CELL),j1=Math.floor((z+r)/CELL);
   for(let i=Math.floor((x-r)/CELL);i<=i1;i++)for(let j=Math.floor((z-r)/CELL);j<=j1;j++){const a=Grid.get(i*4096+j);if(a)for(const o of a)if(o.s!==_stamp&&o.on){o.s=_stamp;_q.push(o)}}return _q}
@@ -81,6 +85,7 @@ function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.
   for(let s=0;s<=steps*2;s++){const t=Math.min(max,s*CELL/2),px=x+dx*t,pz=z+dz*t;if(t-CELL>best)break;
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=Grid.get((Math.floor(px/CELL)+a)*4096+Math.floor(pz/CELL)+b);if(!l)continue;
       for(const o of l){if(o.s===_stamp||!o.on)continue;o.s=_stamp;
+        if(o.t===2){const Q=o.P;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],ex=b[0]-a[0],ez=b[1]-a[1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=((a[0]-x)*ez-(a[1]-z)*ex)/D,u=((a[0]-x)*dz-(a[1]-z)*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const Y=y+dy*t;if(Y<o.h&&Y>o.y0)best=t}continue}
         if(o.t===0){let t0=0,t1=best;
           if(Math.abs(dx)<1e-7){if(x<o.x0||x>o.x1)continue}else{let a=(o.x0-x)/dx,b=(o.x1-x)/dx;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
           if(Math.abs(dz)<1e-7){if(z<o.z0||z>o.z1)continue}else{let a=(o.z0-z)/dz,b=(o.z1-z)/dz;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
@@ -91,6 +96,7 @@ function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.
 const los=(ax,az,bx,bz,y=1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
 // Kreis aus Hindernissen schieben
 function pushOut(o,r){let hit=false;for(const s of near(o.x,o.z,r+.5)){
+  if(s.t===2){if((o.y||0)>s.h-.05||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;const q=randPoly(s.P,o.x,o.z),d=q[4],i=polyIn(s.P,o.x,o.z);if(!i&&d>=r)continue;hit=true;if(i||d<1e-4){o.x=q[0]+q[2]*r;o.z=q[1]+q[3]*r}else{o.x=q[0]+(o.x-q[0])/d*r;o.z=q[1]+(o.z-q[1])/d*r}continue}
   if(s.t===0){if((o.y||0)>s.h-.05)continue;const cx=clamp(o.x,s.x0,s.x1),cz=clamp(o.z,s.z0,s.z1);let dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
     if(d>=r)continue;hit=true;if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const a=[o.x-s.x0,s.x1-o.x,o.z-s.z0,s.z1-o.z],m=Math.min(...a);if(m===a[0])o.x=s.x0-r;else if(m===a[1])o.x=s.x1+r;else if(m===a[2])o.z=s.z0-r;else o.z=s.z1+r}
   }else{const dx=o.x-s.x,dz=o.z-s.z,d=Math.hypot(dx,dz),m=r+s.r;if(d<m&&(o.y||0)<s.h){hit=true;if(d>1e-4){o.x=s.x+dx/d*m;o.z=s.z+dz/d*m}else o.x+=m}}}return hit}

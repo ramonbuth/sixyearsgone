@@ -379,7 +379,7 @@ function buildWorld(scene){
    c=mix(c,vec3(1.)*(.2+.8*day),(fo*.85+fo2*.6)*step(300.,p.x));c=mix(c,hor,smoothstep(fogN,fogF,d)*.96);gl_FragColor=vec4(c,1.-.35*step(.05,dot(sunC,vec3(1.)))*pow(max(dot(r,sunD),0.),180.));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-   }`}));water.position.y=WATER_Y;scene.add(water);
+   }`}));water.position.y=WATER_Y;scene.add(water);(World.nurRegion=World.nurRegion||[]).push(water);
   // --- Himmel ---
   World.skyU={topc:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sunD:{value:V3(0,1,0)},night:{value:0},t:{value:0},rain:Gfx.U.rain,moonD:{value:V3(-.45,.62,-.4).normalize()}};
   const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:World.skyU,vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}`,
