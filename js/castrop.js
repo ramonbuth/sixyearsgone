@@ -4,7 +4,7 @@
 const CAS=Object.create(REG);
 Object.assign(CAS,{D:CASDAT,Z:1350,nodes:[],edges:[],R:rng(4457),town:null,poly:[],
   hier:z=>z>1350,
-  laden(){return new Promise(f=>{const i=new Image();i.onload=()=>{this.bild=i;const c=document.createElement('canvas');c.width=1024;c.height=730;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,1024,730);const d=g.getImageData(0,0,1024,730).data,q=this.px=new Uint8Array(1024*730*3);for(let k=0;k<1024*730;k++){q[k*3]=d[k*4];q[k*3+1]=d[k*4+1];q[k*3+2]=d[k*4+2]}f()};i.onerror=()=>f();i.src='cas/boden.png'})},
+  laden(){return new Promise(f=>{const i=new Image();i.onload=()=>{this.bild=i;try{const c=document.createElement('canvas');c.width=1024;c.height=730;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,1024,730);const d=g.getImageData(0,0,1024,730).data,q=this.px=new Uint8Array(1024*730*3);for(let k=0;k<1024*730;k++){q[k*3]=d[k*4];q[k*3+1]=d[k*4+1];q[k*3+2]=d[k*4+2]}}catch(e){console.error(e)}f()};i.onerror=()=>f();i.src=CASBODEN})},
   // Abstand zum Rand in Metern: k 0 Fahrbahn, 1 Pflaster, 2 Grün. Positiv = mittendrin
   feld(x,z,k){const D=this.D,i=Math.floor((x-D.x0)/D.w*1024),j=Math.floor((z-D.z0)/D.h*730);if(i<0||j<0||i>1023||j>729||!this.px)return k===2?5:-5;return(this.px[(j*1024+i)*3+k]-128)/127*5},
   // Steht hier schon etwas im Umkreis r?
