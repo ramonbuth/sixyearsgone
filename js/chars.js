@@ -20,7 +20,7 @@ CIVS.forEach((o,k)=>OUTFITS['civ'+k]=o);BEACHERS.forEach((o,k)=>OUTFITS['beach'+
 // ---------- Fertige Körper (js/people*.js): Netz, Gewichte und Gelenke je Figur ----------
 const PEOPLE={};
 const HMAT={uTime:{value:0}};
-function humanShader(m){m.userData.a=m.userData.a||new THREE.Vector3(1,1,1);m.userData.b=m.userData.b||new THREE.Vector3(1,1,1);m.onBeforeCompile=s=>{s.uniforms.uTa={value:m.userData.a};s.uniforms.uTb={value:m.userData.b};
+function humanShader(m){if(COMIC)return Comic.mensch(m);m.userData.a=m.userData.a||new THREE.Vector3(1,1,1);m.userData.b=m.userData.b||new THREE.Vector3(1,1,1);m.onBeforeCompile=s=>{s.uniforms.uTa={value:m.userData.a};s.uniforms.uTb={value:m.userData.b};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mat;varying float vMt;varying vec3 vBp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvMt=mat;vBp=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying float vMt;varying vec3 vBp;uniform vec3 uTa,uTb;
@@ -78,7 +78,7 @@ let shadowTex=null;const blobMat=new THREE.MeshBasicMaterial({transparent:true,d
 class Human{
   constructor(scene,kind,hd){this.kind=kind;const p=this.p=PEOPLE[kind]||PEOPLE.civ0,rg=this.rig=humanRig(p);this.gN=unpackHuman(hd&&p.hd||p.lo);this.gF=hd?this.gN:unpackHuman(p.far);const g=this.gN;
     this.root=new THREE.Group();this.root.rotation.order='YXZ';this.tilt=new THREE.Group();this.root.add(this.tilt);const PAR=[-1,0,1,2,2,4,2,6,0,8,9,0,11,12,3,3];const bs=rg.pos.map(q=>{const b=new THREE.Bone();b.position.copy(q);return b});PAR.forEach((q,k)=>{if(q>=0)bs[q].add(bs[k])});
-    this.mesh=new THREE.SkinnedMesh(g,humanMat);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.mesh.boundingSphere=g.boundingSphere.clone();this.mesh.add(bs[0]);this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(bs,rg.inv),new THREE.Matrix4());this.b=bs;this.tilt.add(this.mesh);scene.add(this.root);this.blink=rnd(1,4);this.gt=kind==='hero'?{a:1,s:1,l:0,k:1,h:1}:{a:rnd(.75,1.25),s:rnd(.92,1.08),l:rnd(-.03,.07),k:/^civ1[23]$/.test(kind)?.8:1,h:/^civ(6|7|8|9|10|12|14|17)$|diva|rok2|kob2|beach[13]|marisol/.test(kind)?1.9:1};this.act=null;this.at=rnd(9);
+    this.mesh=new THREE.SkinnedMesh(g,humanMat);this.mesh.castShadow=true;this.mesh.receiveShadow=true;this.mesh.boundingSphere=g.boundingSphere.clone();this.mesh.add(bs[0]);this.mesh.updateMatrixWorld(true);this.mesh.bind(new THREE.Skeleton(bs,rg.inv),new THREE.Matrix4());this.b=bs;if(COMIC)bs[3].scale.setScalar(1.3);this.tilt.add(this.mesh);scene.add(this.root);this.blink=rnd(1,4);this.gt=kind==='hero'?{a:1,s:1,l:0,k:1,h:1}:{a:rnd(.75,1.25),s:rnd(.92,1.08),l:rnd(-.03,.07),k:/^civ1[23]$/.test(kind)?.8:1,h:/^civ(6|7|8|9|10|12|14|17)$|diva|rok2|kob2|beach[13]|marisol/.test(kind)?1.9:1};this.act=null;this.at=rnd(9);
     this.rot=new Float32Array(42);this.tg=new Float32Array(42);this.hipY=0;this.hipT=0;this.ph=Math.random()*TAU;this.t=0;this.gun=null;
     if(typeof applyCharSlot==='function')applyCharSlot(this)}
   tint(k){this.mesh.material=humanMats()[k%HTINT.length]}

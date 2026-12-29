@@ -413,7 +413,7 @@ function setTime(h){let k=0;while(k<KEYS.length-2&&KEYS[k+1][0]<=h)k++;const a=K
   const W=World.waterU;W.hor.value.copy(U.hor.value);W.topc.value.copy(U.topc.value);W.sunD.value.copy(World.sunDir);W.sunC.value.copy(S.color).multiplyScalar(Math.min(1.4,S.intensity));W.day.value=1-night*.85;
   const M=World.mat;Gfx.faU.night.value=night;const hd=Gfx.on;M.sign.emissiveIntensity=.3+night*(hd?2.4:1.3);M.pool.opacity=night*.6;M.neon.color.setScalar(hd?.95+night*2.7:.5+night*.75);M.lampHead.color.setScalar(.45+night*(hd?5.5:1.2));if(World.sigMat)World.sigMat.color.setScalar(hd?1.35+night*1.5:1);
   M.frond.emissiveIntensity=.35*(1-night);
-  if(World.fog){World.fog.color.copy(U.hor.value)}}
+  if(COMIC)Comic.licht(night,isDay);if(World.fog){World.fog.color.copy(U.hor.value)}}
 // Ampelphasen
 const SIG_T=22;
 function sigPhase(group,ns,time){let t=(time+(group?11:0))%SIG_T;if(!ns)t=(t+11)%SIG_T;return t<8.2?0:t<10?1:2} // 0 grün, 1 gelb, 2 rot

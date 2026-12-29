@@ -7,7 +7,7 @@ REVIERE.push(['behring','Behringhausen',-1900,1800,120,'geier'],['nordbhf','Nord
 
 const Pott={sn:{value:0},snT:{value:0},L:Store.get('grube',[]),step:Store.get('pott',0),rak:Store.get('raketen',3),R:rng(480),fahrt:null,
   M:{x0:-1320,x1:-1272,z0:1927,z1:2003},RAD:{x:-1296,z:1990,y:16.2,r:13.4,n:16},KET:{x:-1305,z:1961,y:7.7,r:5.2,l:6.3,n:20},
-  winter(){const s=SET.schnee||'auto';if(s!=='auto')return s==='an';const d=new Date(),m=d.getMonth();return m===11||m===0||m===1&&d.getDate()<15},
+  winter(){const s=SET.schnee||'auto';if(s!=='auto')return s==='an';if(COMIC)return false;const d=new Date(),m=d.getMonth();return m===11||m===0||m===1&&d.getDate()<15},
   silvester(){const d=new Date(),m=d.getMonth(),t=d.getDate();return m===11&&t>=29||m===0&&t<=3},
   hier:()=>Player.z>1350,
   sichern(){Store.set('pott',this.step);Store.set('raketen',this.rak);Store.set('grube',this.L);this.knopf()}};

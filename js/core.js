@@ -79,6 +79,7 @@ function blotch(g,w,h,n,a,col='0,0,0',rmax=60){for(let i=0;i<n;i++){const x=R()*
   const q=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x+ox-r,y+oy-r,r*2,r*2)}}}
 
 // ---------- Einstellungen & Spielstand ----------
+let COMIC=true;try{COMIC=localStorage.getItem('syg.stil')!=='echt'}catch(e){}
 const Store={get(k,d){try{const v=localStorage.getItem('neonkueste.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('neonkueste.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('neonkueste.'+k)}catch(e){}}};
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||/[?&#]touch/.test(location.href);
