@@ -19,13 +19,26 @@ const fmt=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const $=id=>document.getElementById(id);
 
 // ---------- Mesh-Baukasten: sammelt Flächen und macht daraus ein einziges Mesh ----------
+// Wachsende Zahlenreihe mit festem Typ: braucht beim Bauen nur einen Bruchteil einer normalen Liste
+// Nach dem Hochladen zur Grafikkarte braucht das Spiel die Kopie im Arbeitsspeicher nicht mehr
+function frei(g,k){const t=g.attributes[k],b=t.isInterleavedBufferAttribute?t.data:t;b.onUpload(()=>{b.array=null})}
+class Reihe{
+  constructor(T,f=1){this.T=T;this.f=f;this.a=null;this.length=0}
+  platz(k){const a=this.a,l=this.length;if(!a)this.a=new this.T(Math.max(96,k));else if(l+k>a.length){const b=new this.T(Math.max(l+k,Math.ceil(a.length*1.6)));b.set(l===a.length?a:a.subarray(0,l));this.a=b}}
+  push(...v){this.platz(v.length);const a=this.a,f=this.f;let l=this.length;for(let k=0;k<v.length;k++)a[l++]=v[k]*f;this.length=l;return l}
+  drei(x,y,z){this.platz(3);const a=this.a,f=this.f;let l=this.length;a[l]=x*f;a[l+1]=y*f;a[l+2]=z*f;this.length=l+3}
+  zwei(x,y){this.platz(2);const l=this.length;this.a[l]=x;this.a[l+1]=y;this.length=l+2}
+  aus(d=1){const o=new Float32Array(this.length),a=this.a;for(let k=0;k<o.length;k++)o[k]=a[k]/d;return o}
+}
+const NF=32767,CF=32767;
 class MB{
-  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[];this.m=null}
+  constructor(){this.leer();this.m=null}
+  leer(){this.p=new Reihe(Float32Array);this.n=new Reihe(Int16Array,NF);this.u=new Reihe(Float32Array);this.c=new Reihe(Uint16Array,CF);this.i=new Reihe(Uint32Array)}
   v(x,y,z,nx,ny,nz,u,v,c){
     if(this.m){const e=this.m.elements;const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];
       const NX=e[0]*nx+e[4]*ny+e[8]*nz,NY=e[1]*nx+e[5]*ny+e[9]*nz,NZ=e[2]*nx+e[6]*ny+e[10]*nz;const l=Math.hypot(NX,NY,NZ)||1;
       x=X;y=Y;z=Z;nx=NX/l;ny=NY/l;nz=NZ/l}
-    this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,v);this.c.push(c.r,c.g,c.b);return this.p.length/3-1}
+    this.p.drei(x,y,z);this.n.drei(nx,ny,nz);this.u.zwei(u,v);this.c.drei(Math.min(2,Math.max(0,c.r)),Math.min(2,Math.max(0,c.g)),Math.min(2,Math.max(0,c.b)));return this.p.length/3-1}
   // a unten links, b unten rechts, c oben rechts, d oben links (von vorn gesehen)
   quad(a,b,c,d,col,uv=[0,0,1,1],col2){
     const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
@@ -49,14 +62,18 @@ class MB{
     this.m=old;return this}
   cyl(x,y,z,r0,r1,h,col,seg=10){return this.add(new THREE.CylinderGeometry(r1,r0,h,seg),T(x,y+h/2,z),col)}
   geometry(){const g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
-    g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);return g}
+    const A=(k,a,n)=>g.setAttribute(k,new THREE.BufferAttribute(a,n));A('position',this.p.aus(),3);A('normal',this.n.aus(NF),3);A('uv',this.u.aus(),2);A('color',this.c.aus(CF),3);this.index(g);return g}
+  index(g){const i=this.i,a=i.a?i.a.subarray(0,i.length):new Uint16Array(0);g.setIndex(new THREE.BufferAttribute(this.p.length/3<65536?new Uint16Array(a):new Uint32Array(a),1))}
+  // Sparsame Fassung für die großen Stadtteile: kleine Zahlen, danach wird die Bauliste geleert
+  knapp(){const g=new THREE.BufferGeometry(),N=this.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(this.p.a.slice(0,N*3),3));
+    const n=new Int8Array(N*4),c=new Uint16Array(N*4),b=this.n.a,d=this.c.a;for(let k=0;k<N;k++){const q=k*4,w=k*3;n[q]=b[w]/258;n[q+1]=b[w+1]/258;n[q+2]=b[w+2]/258;c[q]=Math.min(65535,d[w]*2);c[q+1]=Math.min(65535,d[w+1]*2);c[q+2]=Math.min(65535,d[w+2]*2);c[q+3]=65535}
+    g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n,4),3,0,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(c,4),3,0,true));g.setAttribute('uv',new THREE.BufferAttribute(this.u.a.slice(0,N*2),2));this.index(g);g.computeBoundingSphere();this.leer();frei(g,'normal');frei(g,'uv');const x=g.index;x.onUpload(()=>{x.array=null});return g}
 }
 const T=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V3(sx,sy,sz));
 
 // ---------- Leinwand-Texturen ----------
-function tex(w,h,draw,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),rs=_rs;_rs=9000+(++_tn)*77;draw(g,w,h);_rs=rs;
-  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(!o.data)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an||4;return t}
+function tex(w,h,draw,o={}){const c=document.createElement('canvas'),kk=(IS_TOUCH&&h>2000?.62:1)*(window.SPAR&&w*h>400000?.6:1);c.width=Math.round(w*kk);c.height=Math.round(h*kk);const g=c.getContext('2d'),rs=_rs;_rs=9000+(++_tn)*77;if(kk!==1)g.scale(kk,kk);draw(g,w,h);_rs=rs;
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(!o.data)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=o.an||4;if(IS_TOUCH)t.onUpdate=()=>{t.onUpdate=null;setTimeout(()=>{c.width=c.height=1},2500)};return t}
 function speckle(g,w,h,n,a,dark=0,light=255){for(let i=0;i<n;i++){const v=R()<.5?dark:light;g.fillStyle=`rgba(${v},${v},${v},${R()*a})`;const s=1+R()*2;g.fillRect(R()*w,R()*h,s,s)}}
 function blotch(g,w,h,n,a,col='0,0,0',rmax=60){for(let i=0;i<n;i++){const x=R()*w,y=R()*h,r=10+R()*rmax;for(const ox of[-w,0,w])for(const oy of[-h,0,h]){if(x+ox+r<0||x+ox-r>w||y+oy+r<0||y+oy-r>h)continue;
   const q=g.createRadialGradient(x+ox,y+oy,0,x+ox,y+oy,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x+ox-r,y+oy-r,r*2,r*2)}}}
@@ -65,6 +82,8 @@ function blotch(g,w,h,n,a,col='0,0,0',rmax=60){for(let i=0;i<n;i++){const x=R()*
 const Store={get(k,d){try{const v=localStorage.getItem('neonkueste.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
   set(k,v){try{localStorage.setItem('neonkueste.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('neonkueste.'+k)}catch(e){}}};
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||/[?&#]touch/.test(location.href);
+// Merkt sich, ob das Spiel beim letzten Mal abgestürzt ist (Handy hatte zu wenig Speicher), und startet dann sparsam
+window.SPAR=0;try{const L=localStorage,t=+L.getItem('syg.lauf')||0;if(t&&Date.now()-t<36e5)L.setItem('syg.spar','1');window.SPAR=+L.getItem('syg.spar')||0;const an=()=>L.setItem('syg.lauf',Date.now()),aus=()=>L.removeItem('syg.lauf');if(IS_TOUCH){an();addEventListener('pagehide',aus);document.addEventListener('visibilitychange',()=>document.hidden?aus():an())}}catch(e){}
 const SET=Object.assign({q:IS_TOUCH?'mittel':'hoch',vol:.8,music:.6,sens:1},Store.get('set',{}));
 
 // ---------- Statische Kollision im Raster ----------
