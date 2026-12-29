@@ -88,6 +88,7 @@ class Human{
   // Zustand s: {v, aim, punch(0..1), punchArm, sit, down(0..1), air, hit, type, cower}
   pose(dt,s){const t=this.t+=dt,v=s.v||0,run=smooth(2.2,5,v);const tg=this.tg;tg.fill(0);this.hipT=0;let k=14;
     if(s.sit){this.set(B.hip,-.12);this.set(B.sp,.05);this.set(B.tL,-1.45,0,.1);this.set(B.tR,-1.45,0,-.1);this.set(B.sL,1.25);this.set(B.sR,1.15);const w=(s.steer||0)*.35;this.set(B.aL,-1.0+w,0,.18);this.set(B.aR,-1.0-w,0,-.18);this.set(B.fL,-.55);this.set(B.fR,-.55);this.hipT=0;if(s.lounge){this.set(B.hip,-1.1);this.set(B.tL,-.35);this.set(B.tR,-.5);this.set(B.sL,.2);this.set(B.sR,.7);this.set(B.aL,-.2,0,.4);this.set(B.aR,-2.7,0,-.3);this.set(B.fR,-1.4)}}
+    else if(s.down>0&&typeof Tod!=='undefined')k=Tod.pose(this,s,dt);
     else if(s.down>0){const f=s.seed||0;this.set(B.aL,-.4+f,0,1.2);this.set(B.aR,.5-f*1.4,0,-1.0);this.set(B.fL,-.7);this.set(B.fR,-.4);this.set(B.tL,-.35-f*.4,0,.12);this.set(B.tR,.12,0,-.15);this.set(B.sL,.75);this.set(B.sR,.25);this.set(B.hd,-.1,f*.8);k=9}
     else if(s.air){this.set(B.sp,.12);this.set(B.tL,-.75);this.set(B.sL,1.1);this.set(B.tR,.2);this.set(B.sR,.7);this.set(B.aL,-.7,0,.6);this.set(B.aR,-.3,0,-.6);this.set(B.fL,-.8);this.set(B.fR,-.8)}
     else{const mv=smooth(.1,1,v),gt=this.gt;const yr=clamp(wrap(this.root.rotation.y-(this.py??this.root.rotation.y))/Math.max(dt,.004),-6,6);this.py=this.root.rotation.y;this.yr=damp(this.yr||0,yr,8,dt);this.ph+=gt.s*dt*(v<.1?0:lerp(4.6+v*1.5,5.5+v*1.15,run));const p=this.ph,sn=Math.sin(p),cs=Math.cos(p);const A=mv*lerp(.5,1.0,run)*gt.k;
@@ -115,7 +116,7 @@ class Human{
     this.hipY+=(this.hipT-this.hipY)*f;this.b[0].position.y=this.rig.hy+this.hipY;{this.blink-=dt;if(this.blink<-.13)this.blink=1.4+Math.random()*3.8;this.b[15].rotation.x=this.blink<0?.62*Math.sin(-this.blink/.13*PI):0;this.b[14].rotation.x=this.jaw||0}
     if(s.roll>0){const q=s.roll;this.tilt.rotation.order='XYZ';this.tilt.rotation.x=smooth(0,1,q)*TAU;const w=Math.sin(q*PI);{const a=this.tilt.rotation.x;this.tilt.position.y=lerp(.8,.42,Math.min(1,w*1.6))-.8*Math.cos(a);this.tilt.position.z=-.8*Math.sin(a)}this.b[B.sp].rotation.x=1.1*w;this.b[B.tL].rotation.x=this.b[B.tR].rotation.x=-1.9*w;this.b[B.sL].rotation.x=this.b[B.sR].rotation.x=2.1*w;this.b[B.hd].rotation.x=.6*w;return}this.tilt.position.z=0;
     // Umfallen
-    const d=s.down||0;this.tilt.rotation.x=(s.face?1:-1)*d*PI/2;this.tilt.position.y=d*.13;
+    const d=s.down||0;if(d>0&&this.fk)Tod.kipp(this,s,d);else{this.fk=null;this.tilt.rotation.set((s.face?1:-1)*d*PI/2,0,0);this.tilt.position.y=d*.13}
     if(this.slotMixer)this.slotUpdate(dt,s)}
   // weiter weg genügt das einfache Netz
   lod(d){this.mesh.castShadow=d<(SET.q==='hoch'?46:26);if(this.gF===this.gN)return;const g=d>(SET.q==='niedrig'?16:SET.q==='mittel'?17:30)?this.gF:this.gN;if(this.mesh.geometry!==g)this.mesh.geometry=g}
