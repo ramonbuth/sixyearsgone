@@ -44,11 +44,11 @@ const Icons={
 };
 // ---------- Große Karte: ziehen, zoomen, Symbole antippen ----------
 const Karte={k:1,x:-820,z:0,L:[],
-  auf(){const P=G.inside?G.inside.d:Player;this.cas=P.z>1350;this.k=this.cas?2.7:P.x>-430?2.7:2.2;this.x=P.x;this.z=P.z;this.info='';this.grenze()},
-  grenze(){this.k=clamp(this.k,.6,9);const h=1280/this.k,c=(v,a,l)=>l<h*2?a+l/2:clamp(v,a+h,a+l-h);this.x=c(this.x,-2950,3410);this.z=c(this.z,-1280,4240)},
+  auf(){const P=G.inside?G.inside.d:Player;this.cas=P.z>1350;this.k=2.2;this.x=P.x;this.z=P.z;this.info='';this.grenze()},
+  grenze(){this.k=clamp(this.k,.97,9);const h=1280/this.k,c=(v,a,l)=>l<h*2?a+l/2:clamp(v,a+h,a+l-h);this.x=c(this.x,-3010,2640);this.z=c(this.z,910,2560)},
   X(v){return(v-this.x)*this.k*1000/2560+500},Z(v){return(v-this.z)*this.k*1000/2560+500},
-  zoom(f,cx=500,cy=500){const s=2560/1000,wx=(cx-500)*s/this.k+this.x,wz=(cy-500)*s/this.k+this.z;this.k=clamp(this.k*f,.6,9);this.x=wx-(cx-500)*s/this.k;this.z=wz-(cy-500)*s/this.k;this.grenze();HUD.drawBig(1)},
-  setz(x,z,n){if(G.way&&dist2(x,z,G.way.x,G.way.z)<(n?2:45/this.k*1.6)){G.way=null;this.info='Ziel entfernt.'}else{G.way=z>1340?{x:clamp(x,CAS.D.x0,CAS.D.x0+CAS.D.w),z:clamp(z,CAS.D.z0,CAS.D.z0+CAS.D.h)}:x>-407?{x:clamp(x,-405,350),z:clamp(z,-405,405)}:{x:clamp(x,-2040,-407),z:clamp(z,-1040,1040)};const d=dist2(x,z,Player.x,Player.z);this.info=(n||'Ziel')+' · '+(d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km')+' · Route gesetzt'}Snd.play('ui');HUD.drawBig(1)},
+  zoom(f,cx=500,cy=500){const s=2560/1000,wx=(cx-500)*s/this.k+this.x,wz=(cy-500)*s/this.k+this.z;this.k=clamp(this.k*f,.97,9);this.x=wx-(cx-500)*s/this.k;this.z=wz-(cy-500)*s/this.k;this.grenze();HUD.drawBig(1)},
+  setz(x,z,n){if(G.way&&dist2(x,z,G.way.x,G.way.z)<(n?2:45/this.k*1.6)){G.way=null;this.info='Ziel entfernt.'}else{G.way=1?{x:clamp(x,CAS.D.x0,CAS.D.x0+CAS.D.w),z:clamp(z,CAS.D.z0,CAS.D.z0+CAS.D.h)}:x>-407?{x:clamp(x,-405,350),z:clamp(z,-405,405)}:{x:clamp(x,-2040,-407),z:clamp(z,-1040,1040)};const d=dist2(x,z,Player.x,Player.z);this.info=(n||'Ziel')+' · '+(d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km')+' · Route gesetzt'}Snd.play('ui');HUD.drawBig(1)},
   init(){const b=$('bigmap'),F=new Map();let start=null,weit=0,ab=0;const p=e=>[e.offsetX/b.clientWidth*1000,e.offsetY/b.clientHeight*1000];b.style.touchAction='none';
     b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}F.set(e.pointerId,p(e));if(F.size===1){start=[...p(e),this.x,this.z];weit=0}else{const[a,c]=[...F.values()];ab=Math.hypot(a[0]-c[0],a[1]-c[1]);weit=99}});
     b.addEventListener('pointermove',e=>{if(!F.has(e.pointerId))return;const q=p(e);F.set(e.pointerId,q);if(F.size===2){const[a,c]=[...F.values()],n=Math.hypot(a[0]-c[0],a[1]-c[1]);if(ab>10)this.zoom(n/ab,(a[0]+c[0])/2,(a[1]+c[1])/2);ab=n}else if(start){weit=Math.max(weit,Math.hypot(q[0]-start[0],q[1]-start[1]));if(weit>22){const s=2.56/this.k;this.x=start[2]-(q[0]-start[0])*s;this.z=start[3]-(q[1]-start[1])*s;this.grenze();HUD.drawBig(1)}}});

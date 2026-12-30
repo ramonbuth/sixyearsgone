@@ -8,7 +8,7 @@ const GANGS={
     gruss:['Schöne Maschine. Falls du eine hast.','Kutte an oder Klappe zu.','Benzin im Blut, Kaffee im Bart.'],droh:['Falsche Straße, Kleiner!','Hier fahren nur Geier!'],
     erst:['Du siehst nicht aus wie einer von uns. Du riechst auch nicht so. Kann man ändern.','Regel eins: Der Club kommt zuerst. Regel zwei: Fass nie die Maschine eines anderen an.']},
   kobra:{name:'Neon-Kobras',kurz:'Kobras',c:'#3ad06e',kinds:['kob0','kob1','kob2'],boss:'kob2',bn:'Yara Viper',cars:['flitzer','coupe','blitz'],col:0x1f8a54,guns:[null,'pistol','smg'],sit:'kob0',
-    gruss:['Was geht, Rafa?','Schau, wer sich in die Calle Mango traut.','Neue Schuhe? Pass gut auf sie auf.'],droh:['Falscher Block, Alter!','Du trägst die falsche Farbe!'],
+    gruss:['Was geht, Rafa?','Schau, wer sich ins Turboviertel traut.','Neue Schuhe? Pass gut auf sie auf.'],droh:['Falscher Block, Alter!','Du trägst die falsche Farbe!'],
     erst:['Die Alten in ihren Anzügen halten uns für Kinder. Gut so. Wer lacht, passt nicht auf.','Beweg dich schnell, rede wenig, und vielleicht gehört dir bald eine Ecke.']},
   kohle:{name:'Kohlenring',kurz:'Kohlenring',c:'#5aa0e0',kinds:['koh0','koh1','koh0'],boss:'koh1',bn:'Karl „Brikett“ Krause',cars:['foerster','bulli','pickup'],col:0x3a4650,guns:[null,'shotgun','pistol'],sit:'koh1',
     gruss:['Glück auf.','Kein Wort über die Kisten, klar?','Morgen. Oder Abend. Unter Tage ist das egal.'],droh:['Hier gibt es nichts zu sehen. Und bald siehst du gar nichts mehr!','Schicht im Schacht für dich!'],
@@ -22,7 +22,7 @@ const Gangs={rep:Object.assign({bell:0,geier:0,kobra:0,kohle:0},Store.get('ruf',
   add(g,n,quiet){if(!GANGS[g])return;const a=this.rang(g);this.rep[g]=clamp(Math.round((this.rep[g]+n)*10)/10,-100,100);const b=this.rang(g);if(a!==b&&!quiet)HUD.msg(GANGS[g].name+': Du giltst jetzt als '+b+'.',6);this.dirty=1},
   feind(g){return g!=='du'&&this.rep[g]<=-34},
   init(){const own=Store.get('reviere',{}),D=World.doors;const nd=(x,z,f)=>D.filter(f).sort((a,b)=>dist2(a.x,a.z,x,z)-dist2(b.x,b.z,x,z))[0];const free=d=>!d.sale&&!d.hq&&!d.nm;
-    this.hq={bell:nd(-215,-215,d=>d.src==='villa'),geier:nd(-1255,-238,d=>d.src==='klub'),kobra:nd(62,262,d=>d.src==='stadt'&&free(d)),kohle:nd(-1105,205,d=>d.src==='haus'&&free(d))};
+    this.hq={bell:nd(-1330,2470,free),geier:nd(-2170,1800,free),kobra:nd(-700,2440,d=>d.src==='stadt'&&free(d)),kohle:nd(-740,1700,free)};
     for(const g in this.hq){const d=this.hq[g];if(!d)continue;d.hq=g;d.k={bell:'villa',geier:'klub',kobra:'halle',kohle:'halle'}[g];d.name={bell:'Villa Bellandi',geier:'Klubhaus der Eisengeier',kobra:'Kobra-Keller',kohle:'Lager vom Kohlenring'}[g]}
     for(const[id,n,x,z,r,g]of REVIERE){const L=D.filter(d=>dist2(d.x,d.z,x,z)<r).sort((a,b)=>a.s-b.s);const post=[];for(const d of L)if(post.length<3&&post.every(p=>dist2(p.x,p.z,d.x,d.z)>34))post.push(d);const c=L.slice().sort((a,b)=>dist2(a.x,a.z,x,z)-dist2(b.x,b.z,x,z))[0]||{x,z,yaw:0};this.T.push({id,n,x,z,r,g:own[id]||g,g0:g,post,hold:{x:c.x+Math.sin(c.yaw)*1.6+Math.cos(c.yaw)*2.6,z:c.z+Math.cos(c.yaw)*1.6-Math.sin(c.yaw)*2.6}})}
     // Fahrzeuge vor den Hauptquartieren
@@ -73,7 +73,7 @@ const Gangs={rep:Object.assign({bell:0,geier:0,kobra:0,kohle:0},Store.get('ruf',
     if(Mission.cur||!G.started)return;this.cvT-=dt;if(this.cvT<=0){this.cvT=rnd(45,85);if(!this.kol||this.kol.every(c=>c.gone||dist2(c.x,c.z,P.x,P.z)>200)){if(this.kol)for(const c of this.kol)if(!c.gone&&c!==P.car&&!c.mine)c.remove();this.kolonne()}}
     this.evT-=dt;if(this.evT<=0){this.evT=rnd(70,130);this.ueberfall()}
     // Einnahmen und Gegenangriffe
-    const own=this.T.filter(t=>t.g==='du');this.kasse=Math.min(own.length*3000,this.kasse+Reviere.geld(own)*dt);this.gaT=(this.gaT??240)-dt;if(this.gaT<=0){this.gaT=rnd(240,420);if(own.length){const t=pick(own),g=pick(Object.keys(GANGS));this.angriff={t,g,bis:G.time+100};HUD.toast('Angriff',GANGS[g].name+' greift '+t.n+' an','bad');HUD.msg('Verteidige dein Revier, bevor die Zeit abläuft!',7);Snd.play('ring')}}
+    const own=this.T.filter(t=>t.g==='du');this.kasse=Math.min(own.length*3000,this.kasse+Reviere.geld(own)*(1+Math.max(0,Clan.stufe()-1)*.1)*dt);this.gaT=(this.gaT??240)-dt;if(this.gaT<=0){this.gaT=rnd(240,420);if(own.length){const t=pick(own),g=pick(Object.keys(GANGS));this.angriff={t,g,bis:G.time+100};HUD.toast('Angriff',GANGS[g].name+' greift '+t.n+' an','bad');HUD.msg('Verteidige dein Revier, bevor die Zeit abläuft!',7);Snd.play('ring')}}
     if(this.angriff&&G.time>this.angriff.bis){const{t,g}=this.angriff;this.angriff=null;if(Math.random()<.65-.24*Reviere.stufe(t,'w')){t.g=g;for(const M of t.men||[])if(M)M.forEach(a=>a.remove());t.men=[];HUD.toast('Revier verloren',t.n+' gehört jetzt '+GANGS[g].kurz,'bad')}else HUD.msg('Deine Leute haben '+t.n+' gehalten.');this.save()}},
   // Aufträge auf der Karte
   jobs(){const o=[],P=Player;for(const g in this.hq){const d=this.hq[g];if(d)o.push({x:d.x+Math.sin(d.yaw)*.8,z:d.z+Math.cos(d.yaw)*.8,def:{gangHQ:g},c:GANGS[g].c,t:{bell:'B',geier:'E',kobra:'N',kohle:'K'}[g],name:GANGS[g].name,minor:1,hq:g,r:.7,on:{}})}

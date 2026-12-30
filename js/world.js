@@ -287,7 +287,7 @@ function buildWorld(scene){
     for(const[q,s]of[[a,1],[b,-1]]){for(let k=-hw+.7;k<hw-.5;k+=1.15)mq(Math.min(q+s*.6,q+s*3.6),z+k,Math.max(q+s*.6,q+s*3.6),z+k+.6,wh);const rz=s>0?1:-1;
       mq(Math.min(q+s*4.4,q+s*4.85),Math.min(z+(hw>10?rz*MED:0),z+rz*hw),Math.max(q+s*4.4,q+s*4.85),Math.max(z+(hw>10?rz*MED:0),z+rz*hw),wh)}}
   const arrow=(x,z,dx,dz,kind)=>{const rx=-dz,rz=dx,P=(f,q)=>[x+dx*f+rx*q,.013,z+dz*f+rz*q],Q=(a,b,c,d)=>mark.quad(a,b,c,d,wh);const F=(f0,q0,f1,q1)=>Q(P(f0,q1),P(f0,q0),P(f1,q0),P(f1,q1));F(-2,-.09,kind?.5:1.0,.09);if(!kind||kind===2){Q(P(.9,.42),P(.9,-.42),P(2.1,-.01),P(2.1,.01))}if(kind){const s=kind===1?1:-1;F(.34,Math.min(0,s*.8),.54,Math.max(0,s*.8));const A=P(.44+.4,s*.7),B2=P(.44-.4,s*.7),D=P(.44,s*1.5);s>0?Q(A,B2,D,D):Q(B2,A,D,D)}};
-  for(let i=0;i<XR.length;i++)for(let j=0;j<ZR.length;j++)for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]]){if(!(i-dx>=0&&j-dz>=0&&i-dx<XR.length&&j-dz<ZR.length))continue;const vert=dz!==0,L=(vert?i===AVX:j===AVZ)?[4.6,8.2]:[2.4],h=(vert?hwZ(j):hwX(i))+13;L.forEach((o,k)=>arrow(XR[i]-dx*h-dz*o,ZR[j]-dz*h+dx*o,dx,dz,L.length>1?(k?1:2):0))}
+  for(let i=0;i<0;i++)for(let j=0;j<ZR.length;j++)for(const[dx,dz]of[[0,1],[0,-1],[1,0],[-1,0]]){if(!(i-dx>=0&&j-dz>=0&&i-dx<XR.length&&j-dz<ZR.length))continue;const vert=dz!==0,L=(vert?i===AVX:j===AVZ)?[4.6,8.2]:[2.4],h=(vert?hwZ(j):hwX(i))+13;L.forEach((o,k)=>arrow(XR[i]-dx*h-dz*o,ZR[j]-dz*h+dx*o,dx,dz,L.length>1?(k?1:2):0))}
   // Uferkante N/W/S
   const rim=new MB;const sea=0xcfc6b8;
   for(const[a,b]of[[-416,-210],[-190,190],[210,416]])rim.box(-416,-3,a,-407,CURB,b,sea,.2);rim.box(-407,-3,-416,318,CURB,-407,sea,.2);rim.box(-407,-3,407,318,CURB,416,sea,.2);
@@ -330,6 +330,7 @@ function buildWorld(scene){
     const groups={};list.forEach((e,k)=>{const g=Math.floor((e[0]+500)/220)+','+Math.floor((e[1]+500)/220);(groups[g]=groups[g]||[]).push([e,k])});const out=[];
     for(const g in groups){const L=groups[g],m=new THREE.InstancedMesh(geo,mat,L.length);L.forEach(([e,k],q)=>{m.setMatrixAt(q,mtx(e,k));out[k]=[m,q];if(o.col)m.setColorAt(q,C(o.col(e,k)))});m.castShadow=shadow;m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);m.big=list===inst.palmA||list===inst.palmB||geo===lib.palmA?.[1]||geo===lib.palmB?.[1];(World.far=World.far||[]).push(m)}return out};
   World.put=put;
+  for(const k in inst)if(Array.isArray(inst[k]))inst[k]=inst[k].filter(e=>e[1]>1350);
   for(const k of['palmA','palmB']){const[tg,cg,bend,H]=lib[k];inst[k]=inst[k].filter(e=>free(e[0],e[1]));const mt=e=>{e.a=e.a??R()*TAU;e.s=(e[2]||1)*(.88+R()*.26);return T(e[0],groundY(e[0],e[1]),e[1],0,e.a,0,e.s)};inst[k].forEach(e=>e.m=mt(e));
     World['slot_'+k]=[put(tg,M.plain,inst[k],e=>e.m),put(cg,M.frond,inst[k],e=>e.m.clone().multiply(T(bend,H,0)))];inst[k].forEach(e=>addCirc(e[0],e[1],k==='palmB'?.34:.26,8+groundY(e[0],e[1])))}
   const breakable=(key,geo,r,h,mass,mtx,o={})=>{const list=inst[key];geo=blend(key)||geo;const h2=put(geo,o.mat||M.plain,list,mtx,true,o);list.forEach((e,k)=>{if(!h2[k])return;const p={key,mesh:h2[k][0],idx:h2[k][1],x:e[0],z:e[1],yaw:e[2]||0,m0:mtx(e,k),mass,h,down:false};p.col=addCirc(e[0],e[1],r,h+groundY(e[0],e[1]),p);World.props.push(p);e.p=p})};
@@ -363,8 +364,9 @@ function buildWorld(scene){
   // --- Meshes ---
   const mesh=(mb,mat,o={})=>{if(!mb.i.length)return;const m=new THREE.Mesh(mb.knapp(),mat);if(o.l)m.layers.enable(1);m.castShadow=!!o.c;m.receiveShadow=o.r!==false;m.matrixAutoUpdate=false;scene.add(m);return m};
   REG.finish();World.cityCk=[];
-  for(const k in chunks){const c=chunks[k];const[ci,cj]=k.split(',').map(Number),co={x:-300+ci*200,z:-300+cj*200,s:[],b:[]};World.cityCk.push(co);const mesh0=mesh,keep=(a,m)=>{if(m)a.push(m);return m};for(const q of['deco','tower','ribbon','shop','plain'])keep(co.b,mesh(c[q],M[q],{c:1,l:1}));keep(co.s,mesh(c.sign,M.sign,{l:1}));keep(co.b,mesh(c.neon,M.neon,{r:false,l:1}));keep(co.b,mesh(c.walk,M.walk));keep(co.b,mesh(c.grass,M.grass));const p=keep(co.s,mesh(c.pool,M.pool,{r:false}));if(p)p.renderOrder=2}
-  mesh(road,M.road);const mk=mesh(mark,M.mark);mk.renderOrder=1;mesh(med,M.plain);mesh(medG,M.grass);mesh(rim,M.plain,{c:1});mesh(prom,M.walk);mesh(beach,M.sand);mesh(tw,M.plain,{c:1});mesh(sky,M.plain,{c:1,l:1});mesh(skyN,M.neon,{r:false,l:1});mesh(cr,M.plain,{c:1});
+  const alt0=mesh;for(const b of[road,mark,med,medG,rim,prom,beach,tw,sky,skyN,cr])b.leer();
+  for(const k in {}){const c=chunks[k];const[ci,cj]=k.split(',').map(Number),co={x:-300+ci*200,z:-300+cj*200,s:[],b:[]};World.cityCk.push(co);const mesh0=mesh,keep=(a,m)=>{if(m)a.push(m);return m};for(const q of['deco','tower','ribbon','shop','plain'])keep(co.b,mesh(c[q],M[q],{c:1,l:1}));keep(co.s,mesh(c.sign,M.sign,{l:1}));keep(co.b,mesh(c.neon,M.neon,{r:false,l:1}));keep(co.b,mesh(c.walk,M.walk));keep(co.b,mesh(c.grass,M.grass));const p=keep(co.s,mesh(c.pool,M.pool,{r:false}));if(p)p.renderOrder=2}
+  mesh(med,M.plain);mesh(medG,M.grass);mesh(rim,M.plain,{c:1});mesh(prom,M.walk);mesh(beach,M.sand);mesh(tw,M.plain,{c:1});mesh(sky,M.plain,{c:1,l:1});mesh(skyN,M.neon,{r:false,l:1});mesh(cr,M.plain,{c:1});
   // --- Meer ---
   World.waterU={t:{value:0},sunD:{value:V3(0,1,0)},sunC:{value:new THREE.Color()},hor:{value:new THREE.Color()},topc:{value:new THREE.Color()},fogN:{value:200},fogF:{value:1500},day:{value:1}};
   const water=new THREE.Mesh(new THREE.PlaneGeometry(7000,7000,1,1).rotateX(-PI/2),new THREE.ShaderMaterial({uniforms:World.waterU,vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
@@ -373,13 +375,13 @@ function buildWorld(scene){
    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
    float wv(vec2 p){return n(p*.22+vec2(-t*.25,t*.1))*1.6+n(p*.7+vec2(t*.5,-t*.3))*.6+n(p*2.1+vec2(-t*.9,t*.7))*.2;}
    void main(){vec3 v=cameraPosition-w;float d=length(v);v/=d;float k=1./(1.+d*.02);vec2 p=w.xz;float e=.35;float a=wv(p);vec3 N=normalize(vec3((a-wv(p+vec2(e,0.)))*k*.9,1.,(a-wv(p+vec2(0.,e)))*k*.9));
-   float f=pow(1.-max(dot(N,v),0.),4.);vec3 shal=vec3(.12,.36,.38),deep=vec3(.02,.10,.17);float sh=smoothstep(420.,362.,p.x)*step(300.,p.x);
+   float f=pow(1.-max(dot(N,v),0.),4.);vec3 shal=vec3(.10,.42,.46),deep=vec3(.02,.13,.24);float sh=smoothstep(1650.,900.,length((p-vec2(-1705.,2190.))*vec2(.78,1.25)));
    vec3 c=mix(deep,shal,sh*.85+.12)*(.12+.88*day);vec3 r=reflect(-v,N);c=mix(c,mix(hor,topc,clamp(r.y,0.,1.)),f*.55+.05);c+=sunC*pow(max(dot(r,sunD),0.),180.)*1.6;
    float shore=p.x-361.-sin(t*.6+p.y*.03)*2.5-n(p*.15+t*.1)*3.;float fo=smoothstep(3.5,0.,abs(shore))*smoothstep(.35,.7,n(p*1.3+t*.4));float fo2=smoothstep(1.6,0.,abs(p.x-374.-sin(t*.5+p.y*.05)*3.))*smoothstep(.45,.75,n(p*.9-t*.3));
    c=mix(c,vec3(1.)*(.2+.8*day),(fo*.85+fo2*.6)*step(300.,p.x));c=mix(c,hor,smoothstep(fogN,fogF,d)*.96);gl_FragColor=vec4(c,1.-.35*step(.05,dot(sunC,vec3(1.)))*pow(max(dot(r,sunD),0.),180.));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-   }`}));water.position.y=WATER_Y;scene.add(water);(World.nurRegion=World.nurRegion||[]).push(water);
+   }`}));water.position.set(-1700,WATER_Y,2200);scene.add(water);World.meer=water;World.nurRegion=World.nurRegion||[];
   // --- Himmel ---
   World.skyU={topc:{value:new THREE.Color()},hor:{value:new THREE.Color()},sunC:{value:new THREE.Color()},sunD:{value:V3(0,1,0)},night:{value:0},t:{value:0},rain:Gfx.U.rain,moonD:{value:V3(-.45,.62,-.4).normalize()}};
   const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:World.skyU,vertexShader:`varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);gl_Position=p.xyww;}`,

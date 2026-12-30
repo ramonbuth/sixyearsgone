@@ -2,14 +2,14 @@
 // ---------- Begehbare Häuser: Türen in allen Orten, eingerichtete Räume mit eingebranntem Licht ----------
 const IX=1200,IZ=0;                                    // Räume liegen weit draußen, die Stadt wartet solange
 const hs=(x,z,k=0)=>{const q=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return q-Math.floor(q)};
-const RAUM={bar:'Bar',laden:'Laden',wohnung:'Wohnung',rest:'Restaurant',buero:'Büro',halle:'Lagerraum',villa:'Villa',klub:'Klubhaus',casino:'Casino Goldstaub'};
+const RAUM={bar:'Bar',laden:'Laden',wohnung:'Wohnung',rest:'Restaurant',buero:'Büro',halle:'Lagerraum',villa:'Villa',klub:'Klubhaus',casino:'Casino Royal'};
 const Innen={cur:null,mats:null,own:new Set(Store.get('wohnungen',[])),
   // Türen einsortieren: Art des Raums folgt aus Ort und Lage
   tuer(d){d.s=hs(d.x,d.z);const r=hs(d.x,d.z,2),n=d.nm||'';d.k=d.src==='klub'?'klub':d.src==='villa'?'villa':d.src==='haus'?(r<.92?'wohnung':'halle'):/BRÄU|BAR|SALOON|WIRT|TANZ|DISCO|ARKADE/.test(n)?'bar':/PIZZA|CAFÉ|FISCH/.test(n)?'rest':/KAUF|KIOSK|MODE|VIDEO|TANK/.test(n)?'laden':/RADIO/.test(n)?'buero':/HOTEL|MOTEL/.test(n)?'wohnung':r<.17?'bar':r<.32?'rest':r<.50?'laden':r<.63?'buero':r<.69?'halle':'wohnung';d.name=n?n.split(' ').map(q=>q[0]+q.slice(1).toLowerCase()).join(' '):RAUM[d.k];return d},
   init(){const D=World.doors;
     // fünf Wohnungen stehen zum Verkauf
-    const at=(x,z)=>D.filter(d=>d.k==='wohnung'&&!d.sale).sort((a,b)=>dist2(a.x,a.z,x,z)-dist2(b.x,b.z,x,z))[0];[[60,64,'Zimmer über der Garage',1500],[282,120,'Strandwohnung Ocean Row',9000],[-975,330,'Zechenhaus ErhardoTown',3200],[-845,-880,'Haus am Meer',12000],[-1560,640,'Waldhütte Kiefernbach',4500]].forEach(([x,z,n,p],i)=>{const d=at(x,z);if(d){d.sale=p;d.name=n;d.id=i}});
-    this.wache={x:PLACES.wache.x,z:PLACES.wache.z,yaw:PLACES.wache.yaw||0,k:'wache',name:'Polizeirevier',s:.37};this.cas={x:PLACES.casino.x,z:PLACES.casino.z,yaw:0,k:'casino',name:'Casino Goldstaub',s:.42};const g=new Map();this.grid=g;for(const d of D){const k=Math.floor(d.x/20)+','+Math.floor(d.z/20);(g.get(k)||g.set(k,[]).get(k)).push(d)}
+    const at=(x,z)=>D.filter(d=>d.k==='wohnung'&&!d.sale).sort((a,b)=>dist2(a.x,a.z,x,z)-dist2(b.x,b.z,x,z))[0];[[60,64,'Zimmer über der Garage',1500],[282,120,'Strandwohnung',9000],[-975,330,'Zechenhaus ErhardoTown',3200],[-845,-880,'Haus am Meer',12000],[-1560,640,'Waldhütte Kiefernbach',4500]].forEach(([x,z,n,p],i)=>{const d=at(x,z);if(d){d.sale=p;d.name=n;d.id=i}});
+    this.wache={x:PLACES.wache.x,z:PLACES.wache.z,yaw:PLACES.wache.yaw||0,k:'wache',name:'Polizeirevier',s:.37};this.cas={x:PLACES.casino.x,z:PLACES.casino.z,yaw:0,k:'casino',name:'Casino Royal',s:.42};const g=new Map();this.grid=g;for(const d of D){const k=Math.floor(d.x/20)+','+Math.floor(d.z/20);(g.get(k)||g.set(k,[]).get(k)).push(d)}
     const g0=groundY;groundY=function(x,z){return x>900?0:g0(x,z)};const d0=district;district=function(x,z){return x>900?(Innen.cur?Innen.cur.d.name:''):d0(x,z)}},
   near(x,z,r=1.9){let b=null,bd=r;const i=Math.floor(x/20),j=Math.floor(z/20);for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const l=this.grid.get((i+a)+','+(j+c));if(l)for(const d of l){const q=dist2(d.x,d.z,x,z);if(q<bd){bd=q;b=d}}}return b},
   prompt(set,c){if(c||this.cur)return;const d=this.near(Player.x,Player.z);if(d)set((d.sale?(this.own.has(d.id)?d.name+' (dein Zuhause)':d.name+' (zu verkaufen)'):d.name)+' betreten',()=>this.enter(d))},
