@@ -33,5 +33,5 @@ const Krater={L:[],MAX:16,
     const n=this.L.length;this.I.count=n;this.L.forEach((c,k)=>this.I.setMatrixAt(k,T(c.x,c.y+.012,c.z,0,c.x*7%6,0,c.r,Math.max(.02,c.t*c.q),c.r)));if(n)this.I.instanceMatrix.needsUpdate=true;
     const p=G.cam.position,S=n>12?this.L.slice().sort((a,b)=>dist2(a.x,a.z,p.x,p.z)-dist2(b.x,b.z,p.x,p.z)):this.L;for(let k=0;k<12;k++){const c=S[k],v=Loch.K.value[k];c&&c.q>.04?v.set(c.x,c.z,c.r*1.0,0):v.set(0,0,0,0)}}};
 
-function Neu8(){const s=G.scene;Ego.init(s);Krater.init(s);Keller.init();Bahn.init(s);Kraftwaffen.init(s);Fuss.init(s);Helden.init(s);
-  const ti=CAS.tick;CAS.tick=function(dt){ti.call(this,dt);Krater.tick(dt)}}
+function Neu8(){const s=G.scene;Ego.init(s);Krater.init(s);Keller.init();Bahn.init(s);Kraftwaffen.init(s);Fuss.init(s);Liga.init();Meer.init(s);Helden.init(s);Tief.init();Aufzug.init(s);
+  const ti=CAS.tick;CAS.tick=function(dt){ti.call(this,dt);Krater.tick(dt);Tief.tick(dt)}}

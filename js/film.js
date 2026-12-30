@@ -30,7 +30,7 @@ const Film={cur:null,actors:{},props:[],
     const ch=$('fchoice');ch.innerHTML='';ch.classList.toggle('on',!!s.choice);this.skipB.hidden=!!s.choice;for(const c of s.choice||[]){const b=document.createElement('button');b.className='cta sm'+(c.alt?' alt':'');b.textContent=c.text;b.onclick=ev=>{ev.stopPropagation();this.choice=c.id;G.choice=c.id;Snd.play('ui');this.st=9;this.next()};ch.append(b)}
     this.camSet(s);this.credits(s)},
   credits(s){const e=$('fcred');e.classList.toggle('on',!!s.credits);if(s.credits)e.innerHTML='<div>'+s.credits.map(l=>l?`<p>${l}</p>`:'<br>').join('')+'</div>'},
-  head(k){const a=this.actors[k];return[a.x,a.y+(a.p.down?.35:a.p.cower?1.1:a.h.rig.eyeY-.05),a.z]},
+  head(k){const a=this.actors[k];return[a.x,a.y+(a.p.down?.35:a.p.cower?1.1:a.h.rig.eyeY-.05)*a.h.root.scale.y,a.z]},
   // Einstellungen: cu Nahaufnahme, ots über die Schulter, two Halbtotale von der Seite, cam frei
   camSet(s){let A,B2;const dir=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[2]-a[2])||1;return[(b[0]-a[0])/d,(b[2]-a[2])/d]};const clear=(l,p)=>{const dx=p[0]-l[0],dy=p[1]-l[1],dz=p[2]-l[2],L=Math.hypot(dx,dy,dz);const r=rayStatic(l[0],l[1],l[2],dx/L,dy/L,dz/L,L+.3,true);return r===Infinity?1:Math.max(.25,(r-.3)/L)};
     const best=f=>{const o=[s.side||1,-(s.side||1)].map(q=>{const r=f(q);r.k=clear(r.l,r.p);return r});const r=o[0].k>=.98||o[0].k>=o[1].k?o[0]:o[1];if(r.k<1)r.p=r.p.map((v,i)=>r.l[i]+(v-r.l[i])*r.k);return r};
