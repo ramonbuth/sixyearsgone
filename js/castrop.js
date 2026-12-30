@@ -266,7 +266,7 @@ CAS.zug=function(scene){const L=this.gl.slice().sort((a,b)=>b.length-a.length)[0
 CAS.fertig=function(scene){this.boden(scene);this.zug(scene);};
 // Nur zeichnen, wo die Figur gerade ist
 CAS.sicht=function(){const p=G.cam.position,an=p.z>1350;if(this.mB)World.mat.csign.emissiveIntensity=.18+World.night*1.3;for(const o of[this.bod,this.wa,this.z,this.gelb,...(this.rad||[])])if(o)o.visible=an;if(this.gelb&&an)this.gelb.visible=(Welt.uhr()%1.2)<.6;
-  if(this.an===an&&!this.neu&&G.frame%15)return;this.an=an;for(const o of REG.meshes){const c=o.z>1350;if(c!==an){for(const m of o.big)m.visible=false;for(const m of o.small)m.visible=false;o.aus=1}else if(o.aus){o.aus=0;for(const m of o.big)m.visible=true}else if(an){const d=dist2(o.x,o.z,p.x,p.z);for(const m of o.big)m.visible=d<(window.SPAR?420:IS_TOUCH?640:900);for(const m of o.small)m.visible=d<330}}
+  if(this.an===an&&!this.neu&&G.frame%15)return;this.an=an;for(const o of REG.meshes){const c=o.z>1350;if(c!==an){for(const m of o.big)m.visible=false;for(const m of o.small)m.visible=false;o.aus=1}else if(o.aus){o.aus=0;for(const m of o.big)m.visible=true}else if(an){const d=dist2(o.x,o.z,p.x,p.z);for(const m of o.big)m.visible=d<(m.fein?(IS_TOUCH?230:480):window.SPAR?420:IS_TOUCH?640:900);for(const m of o.small)m.visible=d<330&&(m.renderOrder!==2||World.night>.02)}}
   for(const o of REG.veg)if((o.z>1350)!==an){for(const m of o.near)m.visible=false;if(o.far)o.far.visible=false}
   if(an){for(const t of REG.tiles){t.far.visible=false;if(t.near)t.near.visible=false}for(const o of World.cityCk)for(const m of[...o.s,...o.b])m.visible=false}
   for(const o of World.nurRegion||[])o.visible=!an};
