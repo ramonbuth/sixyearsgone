@@ -61,7 +61,9 @@ CAS.strasse=function(x,z){const n=this.nah(x,z);if(n.d<20&&n.e.nm)return n.e.nm;
  const d0=district;district=function(x,z){return c(z)?CAS.ort(x,z):d0(x,z)}}
 CAS.torM=[12.4,34];CAS.torC=[0,0];
 {const[nx,nz,c,hx,hz]=CASDAT.hn,s=atob(CASDAT.hb),n=nx*nz,H=CAS.H=new Float32Array(n);CASDAT.hb='';for(let k=0;k<n;k++){const v=(s.charCodeAt(k*2)|s.charCodeAt(k*2+1)<<8)/100-6;H[k]=Math.abs(v)<.011?0:v}
- CAS.steigH=(x,z)=>{const a=(x-hx)/c,b=(z-hz)/c,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=nx-1||j>=nz-1)return -5;const k=j*nx+i,A=H[k],B=H[k+1],C1=H[k+nx],D1=H[k+nx+1];if(!A&&!B&&!C1&&!D1)return 0;const u=a-i,v=b-j;return u+v<=1?A+(B-A)*u+(C1-A)*v:D1+(C1-D1)*(1-u)+(B-D1)*(1-v)}}
+ // Weiter draußen fällt der Meeresboden tief ab, damit man tauchen kann
+ {const D=new Float32Array(n).fill(1e4),I0=[[-2130,2800,33],[-2740,1525,28],[-770,2895,27]];for(let k=0;k<n;k++){const x=hx+(k%nx)*c,z=hz+Math.floor(k/nx)*c;if(H[k]>-2.6||I0.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]*1.36+c))D[k]=0}const f=(k,q,w)=>{if(D[q]+w<D[k])D[k]=D[q]+w};for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(i)f(k,k-1,c);if(j){f(k,k-nx,c);if(i)f(k,k-nx-1,c*1.41);if(i<nx-1)f(k,k-nx+1,c*1.41)}}for(let j=nz-1;j>=0;j--)for(let i=nx-1;i>=0;i--){const k=j*nx+i;if(i<nx-1)f(k,k+1,c);if(j<nz-1){f(k,k+nx,c);if(i<nx-1)f(k,k+nx+1,c*1.41);if(i)f(k,k+nx-1,c*1.41)}}for(let k=0;k<n;k++)if(D[k]>30&&H[k]<-2.6){const i=k%nx,j=Math.floor(k/nx);H[k]-=smooth(30,125,D[k])*(14+3*Math.sin(i*.21+j*.13)+2*Math.sin(j*.31-i*.08))}}
+ CAS.steigH=(x,z)=>{const a=(x-hx)/c,b=(z-hz)/c,i=Math.floor(a),j=Math.floor(b);if(i<0||j<0||i>=nx-1||j>=nz-1)return -20;const k=j*nx+i,A=H[k],B=H[k+1],C1=H[k+nx],D1=H[k+nx+1];if(!A&&!B&&!C1&&!D1)return 0;const u=a-i,v=b-j;return u+v<=1?A+(B-A)*u+(C1-A)*v:D1+(C1-D1)*(1-u)+(B-D1)*(1-v)}}
 CAS.netz();
 {const D=CAS.D,b=D.markt,n=CAS.nah(b[0]+30,b[1]+60);const e=CAS.edges.filter(e=>e.nm==='Am Markt'&&e.L>25).sort((p,q)=>q.L-p.L)[0]||n.e,p=CAS.at(e,e.L/2);CAS.torE=e;CAS.torC=[p.x,p.z]}
 

@@ -8,7 +8,7 @@ const Meer={S:[],hai:null,zeit:0,
   insel(x,z){for(const I of INSELN)if(dist2(x,z,I.x,I.z)<I.r*1.25)return I;return null},
   tief(x,z){return z>1350&&x<900&&CAS.steigH(x,z)<-1.15},darf(x,z){return z>1350&&CAS.drin(x,z,-16)},
   welle(x,z){const t=Welt.uhr();return Math.sin(x*.11+t*1.1)*.09+Math.sin(z*.08-t*.9)*.08+Math.sin((x+z)*.21+t*1.9)*.03},
-  init(scene){this.scene=scene;const g0=groundY,Z=this;groundY=function(x,z){const h=g0(x,z);if(z>1350&&x<900){if(h<.6&&h>-6)for(const s of Z.S)if(Math.abs((x-s.x)*s.dz-(z-s.z)*s.dx)<1.6){const u=(x-s.x)*s.dx+(z-s.z)*s.dz;if(u>-.2&&u<s.l)return Math.max(h,.55)}if(h<-1.5&&h>-5.9&&Player.y>-2.5)return -1.5}return h};
+  init(scene){this.scene=scene;const g0=groundY,Z=this;groundY=function(x,z){const h=g0(x,z);if(z>1350&&x<900){if(h<.6&&h>-6)for(const s of Z.S)if(Math.abs((x-s.x)*s.dz-(z-s.z)*s.dx)<1.6){const u=(x-s.x)*s.dx+(z-s.z)*s.dz;if(u>-.2&&u<s.l)return Math.max(h,.55)}if(h<-1.5&&Player.y>-2.5&&(h>-5.9||CAS.steigH(x,z)<-1.5))return -1.5}return h};
     this.inseln(scene);this.stege(scene);this.segler(scene);
     const st=Car.prototype.step;Car.prototype.step=function(dt){return this.t.boat?Z.step(this,dt):st.call(this,dt)};const b3=Car.prototype.body3;Car.prototype.body3=function(dt){if(this.t.boat){this.g=null;return}return b3.call(this,dt)};const dw=Car.prototype.drawWheels;Car.prototype.drawWheels=function(f){if(this.t.boat)return;return dw.call(this,f)};const sk=Fx.skid;Fx.skid=function(c,dt){if(c.t.boat)return;return sk.call(this,c,dt)};
     const up=Player.update;Player.update=function(dt){Z.vor(dt);up.call(this,dt);Z.nach(dt)};const te=Player.tempo;Player.tempo=function(){return(te?te.call(this):1)*(this.schwimmt?.46:1)};
