@@ -332,7 +332,7 @@ function buildWorld(scene){
   World.put=put;
   for(const k in inst)if(Array.isArray(inst[k]))inst[k]=inst[k].filter(e=>e[1]>1350);
   for(const k of['palmA','palmB']){const[tg,cg,bend,H]=lib[k];inst[k]=inst[k].filter(e=>free(e[0],e[1]));const mt=e=>{e.a=e.a??R()*TAU;e.s=(e[2]||1)*(.88+R()*.26);return T(e[0],groundY(e[0],e[1]),e[1],0,e.a,0,e.s)};inst[k].forEach(e=>e.m=mt(e));
-    World['slot_'+k]=[put(tg,M.plain,inst[k],e=>e.m),put(cg,M.frond,inst[k],e=>e.m.clone().multiply(T(bend,H,0)))];inst[k].forEach(e=>addCirc(e[0],e[1],k==='palmB'?.34:.26,8+groundY(e[0],e[1])))}
+    World['slot_'+k]=[put(tg,M.plain,inst[k],e=>e.m),put(cg,M.frond,inst[k],e=>e.m.clone().multiply(T(bend,H,0)))];inst[k].forEach(e=>e.col=addCirc(e[0],e[1],k==='palmB'?.34:.26,8+groundY(e[0],e[1])))}
   const breakable=(key,geo,r,h,mass,mtx,o={})=>{const list=inst[key];geo=blend(key)||geo;const h2=put(geo,o.mat||M.plain,list,mtx,true,o);list.forEach((e,k)=>{if(!h2[k])return;const p={key,mesh:h2[k][0],idx:h2[k][1],x:e[0],z:e[1],yaw:e[2]||0,m0:mtx(e,k),mass,h,down:false};p.col=addCirc(e[0],e[1],r,h+groundY(e[0],e[1]),p);World.props.push(p);e.p=p})};
   {const m=new MB;m.cyl(0,0,0,.2,.16,.5,0x5a6a6e,10);m.cyl(0,.5,0,.09,.06,6.8,0xdfe3e2,8);m.box(-.05,7.1,0,.05,7.22,2.3,0xdfe3e2);m.box(-.17,7.02,1.6,.17,7.2,2.5,0x8a9496);const g=m.geometry();
    breakable('lamp',g,.16,7,120,e=>T(e[0],groundY(e[0],e[1]),e[1],0,e[2],0));

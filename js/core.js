@@ -113,7 +113,7 @@ function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.
           if(t0<=t1&&t0<best)best=t0;
         }else if(circ){const ex=o.x-x,ez=o.z-z,L=dx*dx+dz*dz;if(L<1e-6)continue;const tt=(ex*dx+ez*dz)/L;if(tt<0||tt>best)continue;const d=Math.hypot(ex-dx*tt,ez-dz*tt);if(d<o.r&&y+dy*tt<o.h)best=Math.min(best,Math.max(0,tt-o.r))}}}}
   return best>=max?Infinity:best}
-const los=(ax,az,bx,bz,y=Player.y<-2.3?Player.y+1.4:1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
+let los=(ax,az,bx,bz,y=Player.y<-2.3?Player.y+1.4:1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
 // Kreis aus Hindernissen schieben
 function pushOut(o,r){let hit=false;for(const s of near(o.x,o.z,r+.5)){if(s.y0>(o.y||0)+1.9||(o.y||0)<-2.6&&!(s.y0<-2.6))continue;
   if(s.t===2){if((o.y||0)>s.h-.05||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;const q=randPoly(s.P,o.x,o.z),d=q[4],i=polyIn(s.P,o.x,o.z);if(!i&&d>=r)continue;hit=true;if(i||d<1e-4){o.x=q[0]+q[2]*r;o.z=q[1]+q[3]*r}else{o.x=q[0]+(o.x-q[0])/d*r;o.z=q[1]+(o.z-q[1])/d*r}continue}

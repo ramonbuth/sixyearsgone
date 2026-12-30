@@ -26,7 +26,7 @@ const Wumms={L:[],B:[],ruine:new Map(),brand:[],mund:[],
     for(const o of REG.meshes)for(const m of[...o.big,...o.small])if(!m.hausTeil){frei(m.geometry,'position');frei(m.geometry,'color')}for(const o of World.cityCk)for(const m of[...o.s,...o.b]){frei(m.geometry,'position');frei(m.geometry,'color')}
     // Einklinken
     const bo=Fx.boom;Fx.boom=function(x,y,z,s=W.gr||1){W.boom(x,y,z,s)};const up=Fx.update;Fx.update=function(dt){up.call(this,dt);W.bild(dt)};
-    const kn=Waffen.knall;Waffen.knall=function(x,y,z,R,D,by='player'){for(const h of G.humans())if(dist2(h.x,h.z,x,z)<R)Tod.an(h,'boom');W.gr=D>=250?1.3:1;const r=kn.call(this,x,y,z,R,D,by);W.gr=1;W.treffer(x,y,z,R,D,by);return r};
+    const kn=Waffen.knall;Waffen.knall=function(x,y,z,R,D,by='player'){for(const h of G.humans())if(dist2(h.x,h.z,x,z)<R)Tod.an(h,'boom');W.gr=W.grF||(D>=250?1.3:1);const r=kn.call(this,x,y,z,R,D,by);W.gr=1;W.treffer(x,y,z,R,D,by);return r};
     const ex=G.explode;G.explode=function(c){const x=c.x,y=c.y,z=c.z;for(const h of G.humans())if(dist2(h.x,h.z,x,z)<7.5)Tod.an(h,'boom');const r=ex.call(this,c);W.treffer(x,y+.5,z,6.5,130,c.lastBy);return r};
     const ta=Welt.tat;Welt.tat=function(g,e){if(e[1]==='X'){W.empfang(e);return}return ta.call(this,g,e)};
     const ne=Innen.near;Innen.near=function(x,z,r){const d=ne.call(this,x,z,r);return d&&d.zu?null:d};
