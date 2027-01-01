@@ -1,6 +1,6 @@
 'use strict';
 // ---------- Alle Klänge entstehen hier im Code, keine Audiodateien ----------
-const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['KOHLE FM · Rap'],['NEON 86 · Dance'],['ZECHE ROCK · Rock'],['FEIERABEND · Gitarre'],['MEIN HANDY · deine Musik'],['WELLE 86 · Synthwave'],['MANGO FM · Latin Groove'],['NACHTFALTER · Dream Pop']],
+const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['KOHLE FM · Rap'],['NEON 86 · Dance'],['ZECHE ROCK · Rock'],['FEIERABEND · Gitarre'],['MEIN HANDY · deine Musik'],['HOCHOFEN · Metal'],['POTTPOP · Deutschpop'],['HERZBLATT · Schlager'],['WELLE 86 · Synthwave'],['MANGO FM · Latin Groove'],['NACHTFALTER · Dream Pop']],
   init(){if(this.ac){if(this.ac.state==='suspended')this.ac.resume().catch(()=>{});return}
     try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=this.ac=new A();ac.resume&&ac.resume().catch(()=>{});
       const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=5;comp.connect(ac.destination);this.master=ac.createGain();this.master.connect(comp);this.sfx=ac.createGain();this.sfx.connect(this.master);this.mus=ac.createGain();this.mus.connect(this.master);
@@ -80,10 +80,10 @@ const Snd={ac:null,ok:false,station:0,stations:[['Radio Aus'],['KOHLE FM · Rap'
         if(q%3===0){const n=ch[1+(q/3+bar)%3|0]+12;this.tone({at:t,t:'sine',f:this.mt(n),v:.11,l:.8,out:o,rev:1})}}},
   update(dt){if(!this.ok)return;const P=G.player,c=P.car,ac=this.ac;this.schedule();const paused=G.state!=='play';this.playing=paused?(G.state==='title'?1:G.state==='film'?Film.mood||3:0):Radio.laut?0:c?Radio.alt(this.station):(G.inside||Innen.cur||0).musik?1+Math.floor((G.inside||Innen.cur).d.s*3):0;
     const cx=G.cam.position.x;this.to(this.sea.g.gain,.05+.5*smooth(180,345,cx)*(1+.35*Math.sin(G.time*.55)),.3);this.to(this.rainG.g.gain,paused?0:Gfx.rain*.16,.4);this.to(this.city.g.gain,.32*(1-smooth(300,360,cx)),.4);
-    if(c&&!paused&&!c.dead){const r=c.rpm,f=r/60*2;for(const[o,m]of this.eo)this.to(o.frequency,f*m,.03);const th=c.gear===0?c.in.br:c.in.th;this.to(this.eg.gain,.10+.13*th+.05*r/6500,.05);this.to(this.ef.frequency,260+r*.24*(.5+th*.9),.05);
+    if(c&&!paused&&!c.dead){const r=c.rpm,f=r/60*2;for(const[o,m]of this.eo)this.to(o.frequency,f*m,.03);const th=c.gear===0?c.in.br:c.in.th;this.to(this.eg.gain,0,.05);this.to(this.ef.frequency,260+r*.24*(.5+th*.9),.05);
       const sl=clamp((c.slip-.05)*3.2+c.wheelspin*.8,0,1)*(c.x>318?0:1);this.to(this.tyre.g.gain,sl*.34,.05);this.to(this.tyre2.g.gain,sl*.3,.05);this.to(this.tyre.f.frequency,950+c.speed*16,.1);this.to(this.wind.g.gain,smooth(15,60,c.speed)*.13+(c.nosOn?.2:0),.1);this.to(this.roll.g.gain,smooth(1,30,c.speed)*.4,.1);if(c.shifted){c.shifted=0;this.play('shift')}
     }else for(const g of[this.eg.gain,this.tyre.g.gain,this.tyre2.g.gain,this.wind.g.gain,this.roll.g.gain])this.to(g,0,.08);
     this.to(this.hg.gain,c&&c.horn>0&&!paused?.1:0,.01);
-    let sv=0;if(!paused)for(const q of Cars)if(q.siren&&!q.dead)sv=Math.max(sv,this.vol(q.x,q.z,130));this.to(this.sg.gain,sv*.13,.1);if(sv>0){const w=(G.time%4);this.so.frequency.setTargetAtTime(w<2.6?780+Math.sin(G.time*2.6)*330:780+Math.sin(G.time*17)*330,ac.currentTime,.03)}
+    let sv=0;if(!paused)for(const q of Cars)if(q.siren&&!q.dead)sv=Math.max(sv,this.vol(q.x,q.z,130));this.to(this.sg.gain,sv*.13,.1);if(sv>0){this.so.frequency.setTargetAtTime(Math.floor(G.time/.72)%2?586:440,ac.currentTime,.008)}
     const h=G.heli;const hv=h&&!paused?this.vol(h.x,h.z,130):0;this.to(this.rotor.g.gain,hv*.5,.1);this.to(this.rotL.gain,hv*.45,.1)}
 };

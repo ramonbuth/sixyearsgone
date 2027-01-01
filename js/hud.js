@@ -12,7 +12,7 @@ const HUD={msgT:0,q:[],
   set(id,v){const e=$(id);if(e._v!==v){e._v=v;e.textContent=v}},
   update(dt){const P=G.player;if(this.msgT>0){this.msgT-=dt;if(this.msgT<=0)$('msg').classList.remove('on')}if(this.subT>0){this.subT-=dt;if(this.subT<=0)$('sub').classList.remove('on')}
     this.mon=this.mon===undefined?G.money:Math.abs(G.money-this.mon)<1?G.money:damp(this.mon,G.money,7,dt);this.set('money',fmt(this.mon));
-    const s=Police.stars,blink=s&&!Police.seen&&Police.unseen>1&&(G.time%.7)<.35;const key=s+(blink?'b':'')+(Police.pending.length?'p':'');if(this.sk!==key){this.sk=key;$('stars').innerHTML=[1,2,3,4,5].map(k=>`<i class="${k<=s?(blink?'dim':'on'):''}">★</i>`).join('');$('stars').style.opacity=s||Police.pending.length?1:0}
+    const s=Police.stars,blink=s&&!Police.seen&&Police.unseen>1&&(G.time%.7)<.35;const key=s+(blink?'b':'')+(Police.pending.length?'p':'');if(this.sk!==key){this.sk=key;$('stars').innerHTML=[1,2,3,4,5,6].map(k=>`<i class="${k<=s?(blink?'dim':'on'):''}">★</i>`).join('');$('stars').style.opacity=s||Police.pending.length?1:0}
     const w=WEAPONS[P.weapon].nah?'':P.mag[P.weapon]+'  /  '+P.ammo[P.weapon];this.set('weapon',w);
     $('hp').style.transform=`scaleX(${clamp(P.hp/100,0,1)})`;$('hp').className=P.hp<28?'low':'';$('ar').style.transform=`scaleX(${clamp(P.armor/100,0,1)})`;
     const d1=district(P.x,P.z),s1=street(P.x,P.z),d=G.inside?G.inside.d.name+'|'+district(G.inside.d.x,G.inside.d.z):d1+'|'+(s1===d1?SH[nearIdx(ZR,P.z)]:s1)+(P.x>-407?' · '+CITYNAME:'');if(d!==this.di){this.di=d;const e=$('dist'),q=d.split('|');e.textContent='';e.append(q[0]);const u=document.createElement('span');u.textContent=q[1];e.append(u);e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}
