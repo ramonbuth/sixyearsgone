@@ -21,11 +21,17 @@ const Haken={S:null,cd:0,
     // Dächer: Höhe folgt der Dachschräge
     const g0=groundY;groundY=function(x,z){const r=Player.roof;if(r&&r.o&&x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1)return Haken.dachH(r,x,z);return g0(x,z)};
     const H=this,P=Player,up=P.update;P.update=function(dt){if(H.S){if(!this.alive||this.car||G.inside)H.weg();else{H.flug(dt);return}}
-      if(!this.car&&this.alive&&!G.inside&&this.st==='walk'&&Input.took('KeyH'))H.los();H.oben();const y0=this.y;up.call(this,dt);if(this.car||G.inside)return;const r=this.roof;if(r&&r.o){if(r.o.on===false||!polyIn(r.o.P,this.x,this.z)){this.roof=null;if(this.alive){this.air=true;this.vy=Math.min(this.vy,0)}}}
-      else if(this.air&&!r&&this.vy<0&&this.z>1350){const o=H.dach(this.x,this.z,y0+.4);if(o){const q=H.roof(o),h=H.dachH(q,this.x,this.z);if(this.y<=h){this.auf(q,h)}}}};
+      if(!this.car&&this.alive&&!G.inside&&this.st==='walk'&&Input.took('KeyH'))H.los();H.oben();const y0=this.y;up.call(this,dt);if(this.car||G.inside)return;const r=this.roof;if(r&&r.o){if(r.o.on===false&&r.o.haus&&!r.o.haus.weg)H.zu(r.o.haus);if(r.o.on===false||!polyIn(r.o.P,this.x,this.z)){this.roof=null;if(this.alive){this.air=true;this.vy=Math.min(this.vy,0)}}}
+      else if(this.air&&!r&&this.vy<0&&this.z>1350){const o=H.dach(this.x,this.z,y0+.4);if(o){const q=H.roof(o),h=H.dachH(q,this.x,this.z);if(this.y<=h){H.zu(o.haus);this.auf(q,h)}}}};
+    const gl=Stadt.glide;Stadt.glide=function(P2,g,dt){if(P2===P&&P.z>1350&&P.y>2.5&&!P.roof){const o=H.dach(P.x,P.z,P.y);if(o)g=Math.max(g,H.dachH(H.roof(o),P.x,P.z))}return gl.call(this,P2,g,dt)};
     P.auf=function(r,h){this.roof=r;H.oben();this.y=h;this.air=false;this.vy=0;this.gl=0;Stadt.schirm.visible=false;Snd.play('step',this.x,this.z,2)};
-    const fr=Flug.raus;Flug.raus=function(P2,c,y,h,b){if(c.t.heli&&h<=2.5&&b&&b.t===2&&P2.z>1350){const q=H.roof(b);if(polyIn(b.P,P2.x,P2.z))P2.auf(q,H.dachH(q,P2.x,P2.z));return}return fr.call(this,P2,c,y,h,b)}},
-  dach(x,z,y){let b=null;for(const o of near(x,z,.2))if(o.t===2&&o.on!==false&&o.haus&&!o.haus.weg&&o.h<=y+1&&(!b||o.h>b.h)&&polyIn(o.P,x,z))b=o;return b},
+    const fr=Flug.raus;Flug.raus=function(P2,c,y,h,b){if(c.t.heli&&h<=2.5&&b&&b.t===2&&P2.z>1350){if(b.haus)H.zu(b.haus);const q=H.roof(b);let s=null;if(b.haus)for(const[u,v]of[[c.W2+.7,0],[-c.W2-.7,0],[c.W2+.7,1.5],[-c.W2-.7,1.5],[0,c.L2+.6],[0,0]]){const w=c.world(u,v);if(polyIn(b.P,w[0],w[1])&&randPoly(b.P,w[0],w[1])[4]>.3){s=w;break}}if(s){P2.x=s[0];P2.z=s[1]}if(polyIn(b.P,P2.x,P2.z))P2.auf(q,H.dachH(q,P2.x,P2.z));return}return fr.call(this,P2,c,y,h,b)}},
+  // Welches Haus hängt am Treffer?
+  ziel([x,y,z,e]){for(let k=0;k<6;k++){const X=x+e.x*.3*k,Z=z+e.z*.3*k;for(const q of near(X,Z,.3).slice())if(q.t===2&&q.haus&&!q.haus.weg&&q.h>y-.6&&polyIn(q.P,X,Z))return q.haus.o;const h=this.offen(X,Z);if(h&&h.o.h>y-.6)return h.o}return null},
+  // Offene Räume gelten von oben als geschlossenes Haus. Sonst fällt man durchs Dach ins Zimmer.
+  offen(x,z){for(const X of Zimmer.A)if(!X.h.weg&&polyIn(X.h.o.P,x,z))return X.h;return null},
+  zu(h){for(const X of Zimmer.A.slice())if(X.h===h)Zimmer.weg(X)},
+  dach(x,z,y){let b=null,bh=-1;const pr=o=>{if(!polyIn(o.P,x,z))return;const h=this.dachH(this.roof(o),x,z);if(h<=y+.7&&h>bh){b=o;bh=h}};for(const o of near(x,z,.2).slice())if(o.t===2&&o.on!==false&&o.haus&&o.haus.o===o&&!o.haus.weg)pr(o);const h=this.offen(x,z);if(h)pr(h.o);return b},
   roof(o){return{x0:o.x0,x1:o.x1,z0:o.z0,z1:o.z1,h:o.hv||o.h,ex:1e6,ez:1e6,o}},
   // Solange man oben steht, zählt das Haus nur bis zur Traufe. Sonst wäre die Dachschräge eine Wand.
   oben(){const r=Player.roof,o=r&&r.o||null;if(o===this.ob)return;const a=this.ob;if(a&&a.hv){a.h=a.hv;a.hv=0}this.ob=o;if(o){o.hv=o.h;o.h=this.traufe(o,o.hv)}},
@@ -33,9 +39,9 @@ const Haken={S:null,cd:0,
 dachH(r,x,z){const o=r.o,H=r.h,e=this.traufe(o,H),h=o.haus;if(h&&h.gi){const[cx,cz,ux,uz,b,rh,y]=h.gi;return Math.max(e+.05,y+rh*Math.max(0,1-Math.abs((z-cz)*ux-(x-cx)*uz)/b)+.04)}if(h&&h.wa)return Math.max(e+.05,h.wa[2]+h.wa[1]*Math.min(1,randPoly(o.P,x,z)[4]/h.wa[0])+.04);return H-e<.8?e+.05:e+.05+(H-e)*Math.min(1,randPoly(o.P,x,z)[4]/2.7)},
   los(){const P=Player;if(P.down>0||this.cd>G.time)return;const c=G.cam.position,d=V3(0,0,-1).transformDirection(G.cam.matrixWorld),l0=Math.hypot(P.x-c.x,P.y+1.4-c.y,P.z-c.z);let r=null;
     // Zielhilfe: erst die Mitte, dann rundherum
-    for(const[a,b]of[[0,0],[0,.05],[.06,0],[-.06,0],[0,.11],[.09,.09],[-.09,.09],[0,.18],[.15,.05],[-.15,.05],[0,-.05]]){const e=d.clone().applyAxisAngle(V3(0,1,0),-a);e.y+=b;e.normalize();const t=rayStatic(c.x,c.y,c.z,e.x,e.y,e.z,85+l0,false);if(t<85+l0&&t>l0-.4){r=[c.x+e.x*t,c.y+e.y*t,c.z+e.z*t,e];break}}
+    for(const[a,b]of[[0,0],[0,.05],[.06,0],[-.06,0],[0,.11],[.09,.09],[-.09,.09],[0,.18],[.15,.05],[-.15,.05],[0,-.05]]){const e=d.clone().applyAxisAngle(V3(0,1,0),-a);e.y+=b;e.normalize();const t=rayStatic(c.x,c.y,c.z,e.x,e.y,e.z,85+l0,false);if(t<85+l0&&t>l0-.4){const q=[c.x+e.x*t,c.y+e.y*t,c.z+e.z*t,e];r=r||q;if(this.ziel(q)){r=q;break}}}
     if(!r){this.cd=G.time+.4;Snd.play('deny');HUD.msg('Kein Halt in Reichweite. Ziel auf eine Hauswand.',2);return}
-    const[x,y,z,e]=r;let o=null;for(let k=1;k<5&&!o;k++){const X=x+e.x*.3*k,Z=z+e.z*.3*k;for(const q of near(X,Z,.3))if(q.on!==false&&q.h>y-.5&&(q.t===2?polyIn(q.P,X,Z):q.t===0&&X>q.x0&&X<q.x1&&Z>q.z0&&Z<q.z1)&&(!o||q.h>o.h))o=q}
+    const[x,y,z,e]=r;let o=this.ziel(r);if(!o)for(let k=1;k<5&&!o;k++){const X=x+e.x*.3*k,Z=z+e.z*.3*k;for(const q of near(X,Z,.3))if(q.on!==false&&q.h>y-.5&&q.t===0&&X>q.x0&&X<q.x1&&Z>q.z0&&Z<q.z1&&(!o||q.h>o.h))o=q}if(o&&o.haus&&o.on===false){if(Zimmer.in&&Zimmer.in.h===o.haus){Snd.play('deny');HUD.msg('Geh erst nach draußen.',2);return}this.zu(o.haus)}
     const S=this.S={t:0,x0:P.x,y0:P.y,z0:P.z,hx:x,hy:y,hz:z,zug:0,v:14};if(o&&o.t===2&&o.haus){let zx=0,zz=0,bd=-1;const cx=(o.x0+o.x1)/2,cz=(o.z0+o.z1)/2,L=Math.hypot(cx-x,cz-z)||1;for(let k=1;k<=8;k++){for(const[ux,uz]of[[e.x,e.z],[(cx-x)/L,(cz-z)/L]]){const X=x+ux*k*.6,Z=z+uz*k*.6;if(!polyIn(o.P,X,Z))continue;const q=Math.min(3,randPoly(o.P,X,Z)[4])-k*.05;if(q>bd){bd=q;zx=X;zz=Z}}}if(bd>.35){S.dach=this.roof(o);S.zx=zx;S.zz=zz;S.zy=this.dachH(S.dach,zx,zz);S.hy=Math.min(o.h,S.zy)+.1;S.y1=S.hy}}
     if(!S.dach){const l=dist2(x,z,P.x,P.z)||1;S.zx=x-(x-P.x)/l*.9;S.zz=z-(z-P.z)/l*.9;S.zy=o?Math.min(o.h+.2,y+.5):Math.max(y,groundY(S.zx,S.zz)+.2)}
     P.roof=null;P.gl=0;P.air=true;P.duck=false;P.roll=0;P.punch=0;P.yaw=Math.atan2(x-P.x,z-P.z);Snd.play('swing');Snd.play('click');if(Netz.an)Netz.ruf('G',0,Math.round(S.hx*10)/10,Math.round(S.hy*10)/10,Math.round(S.hz*10)/10)},

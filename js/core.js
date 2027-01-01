@@ -116,7 +116,7 @@ function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.
 let los=(ax,az,bx,bz,y=Player.y<-2.3?Player.y+1.4:1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
 // Kreis aus Hindernissen schieben
 function pushOut(o,r){let hit=false;for(const s of near(o.x,o.z,r+.5)){if(s.y0>(o.y||0)+1.9||(o.y||0)<-2.6&&!(s.y0<-2.6))continue;
-  if(s.t===2){if((o.y||0)>s.h-.05||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;const q=randPoly(s.P,o.x,o.z),d=q[4],i=polyIn(s.P,o.x,o.z);if(!i&&d>=r)continue;hit=true;if(i||d<1e-4){o.x=q[0]+q[2]*r;o.z=q[1]+q[3]*r}else{o.x=q[0]+(o.x-q[0])/d*r;o.z=q[1]+(o.z-q[1])/d*r}continue}
+  if(s.t===2){if((o.y||0)>2.5&&s.haus&&s.haus.o===s&&typeof Haken!=='undefined'&&o.y>Haken.dachH(Haken.roof(s),o.x,o.z)-.35)continue;if((o.y||0)>s.h-.05||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;const q=randPoly(s.P,o.x,o.z),d=q[4],i=polyIn(s.P,o.x,o.z);if(!i&&d>=r)continue;hit=true;if(i||d<1e-4){o.x=q[0]+q[2]*r;o.z=q[1]+q[3]*r}else{o.x=q[0]+(o.x-q[0])/d*r;o.z=q[1]+(o.z-q[1])/d*r}continue}
   if(s.t===0){if((o.y||0)>s.h-.05)continue;const cx=clamp(o.x,s.x0,s.x1),cz=clamp(o.z,s.z0,s.z1);let dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
     if(d>=r)continue;hit=true;if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const a=[o.x-s.x0,s.x1-o.x,o.z-s.z0,s.z1-o.z],m=Math.min(...a);if(m===a[0])o.x=s.x0-r;else if(m===a[1])o.x=s.x1+r;else if(m===a[2])o.z=s.z0-r;else o.z=s.z1+r}
   }else{const dx=o.x-s.x,dz=o.z-s.z,d=Math.hypot(dx,dz),m=r+s.r;if(d<m&&(o.y||0)<s.h){hit=true;if(d>1e-4){o.x=s.x+dx/d*m;o.z=s.z+dz/d*m}else o.x+=m}}}return hit}
