@@ -28,7 +28,7 @@ if(COMIC){
         void main(){vec2 u=v;if(rausch>.01)u+=vec2(sin(v.y*7.+tm*.05),cos(v.x*6.+tm*.04))*.006*rausch;vec4 q=texture2D(t,u);vec3 c=q.rgb;
         if(boost>.01){vec2 s=(v-.5)*boost*.03*dot(v-.5,v-.5);c=(c+texture2D(t,u-s).rgb+texture2D(t,u-s*2.).rgb+texture2D(t,u-s*3.).rgb)*.25;}
         highp float a=1.-texture2D(d,u).r,l=1.-texture2D(d,u-vec2(p.x,0.)).r,r=1.-texture2D(d,u+vec2(p.x,0.)).r,o=1.-texture2D(d,u+vec2(0.,p.y)).r,n=1.-texture2D(d,u-vec2(0.,p.y)).r;highp float m=max(a,max(max(l,r),max(o,n)));highp float e=max(abs(l+r-2.*a),abs(o+n-2.*a))/max(m,1e-6);
-        float weit=zp.y/((1.-a)*2.-1.+zp.x);float k=smoothstep(.018,.055,e);k=max(k,smoothstep(.0035,.010,e)*.8*smoothstep(90.,30.,weit));k*=clamp(q.a,0.,1.)*mix(1.,.38,smoothstep(70.,420.,weit));k*=mix(1.,smoothstep(40.,13.,weit),nass);
+        float weit=zp.y/((1.-a)*2.-1.+zp.x);float k=smoothstep(.018,.055,e);k=max(k,smoothstep(.0035,.010,e)*.8*smoothstep(90.,30.,weit));k*=clamp(q.a,0.,1.)*mix(1.,.38,smoothstep(70.,420.,weit));k*=smoothstep(.55,1.15,weit);k*=mix(1.,smoothstep(40.,13.,weit),nass);
         float y=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(y),c,1.30),0.);c=c/(1.+max(y-.75,0.)*.45);c=mix(c,vec3(.022,.016,.045),k);gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
         }`});this.vc=new THREE.PerspectiveCamera()},

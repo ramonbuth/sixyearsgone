@@ -103,4 +103,4 @@ const Gangs={rep:Object.assign({bell:0,geier:0,kobra:0,kohle:0},Store.get('ruf',
   // Karte
   karte(g,X,Y,s,name){for(const t of this.T){if(t.hq)continue;const c=t.g==='du'?'#ffffff':GANGS[t.g].c;g.fillStyle=c;g.globalAlpha=.20;g.beginPath();g.arc(X(t.x,t.z),Y(t.x,t.z),t.r*s,0,TAU);g.fill();g.globalAlpha=.75;g.strokeStyle=c;g.lineWidth=name?3:2.4;g.stroke();g.globalAlpha=1}}
 };
-const _gs={};function gangSit(k){return _gs[k]||(_gs[k]=sitGeo(k))}
+const _gs={};function gangSit(k){return _gs[k]||(_gs[k]=sitGeo(k,-.10))}

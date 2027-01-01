@@ -171,7 +171,7 @@ function carGeo(key,col,stripe,kit=0){const t=CT[key];if(t.heli||t.panzer){const
   const g={body:mb.geometry(),trim:tr.geometry(),glass:gl.geometry(),light:lt.geometry()};for(const k in g)g[k].computeBoundingSphere();return _carGeo[id]=g}
 let PAINT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.26,metalness:.32,envMapIntensity:1.25,side:THREE.DoubleSide});
 const PAINT_LO=PAINT,PAINT_HI=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.46,metalness:.42,envMapIntensity:1.0,clearcoat:1,clearcoatRoughness:.05,side:THREE.DoubleSide});
-const TRIM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.1,envMapIntensity:.5,side:THREE.DoubleSide}),GLASS=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.03,metalness:.7,envMapIntensity:1.5,transparent:true,opacity:.46,side:THREE.DoubleSide,depthWrite:false}),CLIGHT=new THREE.MeshBasicMaterial({vertexColors:true});
+const TRIM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.1,envMapIntensity:.5,side:THREE.DoubleSide}),GLASS=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.03,metalness:.7,envMapIntensity:1.5,transparent:true,opacity:.27,side:THREE.DoubleSide,depthWrite:false}),CLIGHT=new THREE.MeshBasicMaterial({vertexColors:true});
 const WHEELMAX=130,RIMS=['Stern','Turbine','Gold-Speichen','Chrom-Klassik','Schwarz','Neon-Scheibe'];const wheelInst=[],wheelN=[0,0,0,0,0,0];
 function wheelGeo(st){const m=new MB,L=[],ww=st===3;for(const[x,y]of[[-.5,.66],[-.5,.9],[-.42,.985],[-.3,1],[.3,1],[.42,.985],[.5,.9],[.5,.66]])L.push(new THREE.Vector2(y,x));m.add(new THREE.LatheGeometry(L,IS_TOUCH?18:28),T(0,0,0,0,0,PI/2),0x131316);
   const col=[0xd4d8de,0xf4f4f0,0xd8a838,0xe4e8ec,0x1c1d22,0x15161c][st];for(const s of[1,-1]){m.add(new THREE.CylinderGeometry(.67,.67,.02,24),T(s*.2,0,0,0,0,PI/2),0x0c0c0f);m.add(new THREE.CylinderGeometry(.46,.46,.03,24),T(s*.24,0,0,0,0,PI/2),0x8a8f96);m.box(s*.24-.03,.18,-.42,s*.24+.05,.44,-.12,0xd02018);
@@ -190,7 +190,7 @@ let wheelF=null;
 // Lackarten: Serie, Matt, Metallic, Chrom, Perlmutt, Kerzenlack
 const LACKART=[['Serie'],['Matt',.78,.05,0,.35],['Metallic',.30,.78,1,1.15],['Chrom',.07,1,1,1.7],['Perlmutt',.24,.30,1,1.35],['Tiefglanz',.16,.55,1,1.5]];
 const LACKM=LACKART.map((l,k)=>k?[PAINT_LO.clone(),PAINT_HI.clone()].map((m,h)=>{m.roughness=l[1];m.metalness=l[2];m.envMapIntensity=l[4]*(h?1:1.1);if(h){m.clearcoat=l[3];m.clearcoatRoughness=k===3?.02:.04;if(k===4){m.sheen=.5;m.sheenColor=new THREE.Color(0xff9ad0);m.sheenRoughness=.4}}return m}):[PAINT_LO,PAINT_HI]);
-const TOENUNG=[.46,.68,.84,.95],GLASM=TOENUNG.map((o,k)=>{if(!k)return GLASS;const m=GLASS.clone();m.opacity=o;m.color.setScalar(1-k*.27);return m}),UMWELT=[...new Set([...LACKM.flat(),...GLASM])];
+const TOENUNG=[.27,.68,.84,.95],GLASM=TOENUNG.map((o,k)=>{if(!k)return GLASS;const m=GLASS.clone();m.opacity=o;m.color.setScalar(1-k*.27);return m}),UMWELT=[...new Set([...LACKM.flat(),...GLASM])];
 for(const m of LACKM.flat()){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;\n'+Gfx.NOISE).replace('#include <color_fragment>','#include <color_fragment>\nfloat dst=smoothstep(.72,.2,vLp.y)*(.35+.65*gn(vLp.zy*vec2(3.,7.)+vLp.x));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.135,.105),dst*.26);float stb=gn(vLp.xz*vec2(5.,3.))*gn(vLp.xz*17.+vLp.y*9.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.27,.23),smoothstep(.28,.7,stb)*.07);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.85,dst*.7);')};m.customProgramCacheKey=()=>'lack'}
 function setPaint(hi){PAINT=SET.q==='niedrig'?PAINT_LO:PAINT_HI;for(const c of Cars)if(!c.dead)c.stoff()}
 
@@ -202,7 +202,7 @@ class Car{
   constructor(scene,key,x,z,yaw,col){const t=this.t=CT[key];this.key=key;this.id=++carId;this.x=x;this.z=z;this.y=groundY(x,z);this.yaw=yaw;this.vx=0;this.vz=0;this.w=0;this.steer=0;this.gear=1;this.rpm=900;this.shiftT=0;this.pitch=0;this.roll=0;this.pv=0;this.rv=0;this.yv=0;this.spin=0;this.hp=100;this.col=col??pick(t.cols);this.L2=t.L/2;this.W2=t.W/2;
     this.in={th:0,br:0,st:0,hb:0};this.driver=null;this.lat=0;this.slip=0;this.wheelspin=0;this.fire=0;this.dead=false;this.horn=0;this.siren=false;this.tune={mot:0,rei:0};this.look={stripe:null,rim:null,glow:null};this.nos=.35;this.ax=0;this.crash=0;this.brake=0;this.scene=scene;this.smokeT=0;
     const g=carGeo(key,this.col);this.root=new THREE.Group();this.bod=new THREE.Group();this.root.add(this.bod);this.body=new THREE.Mesh(g.body,PAINT);this.body.castShadow=true;this.body.receiveShadow=true;this.trim=new THREE.Mesh(g.trim,TRIM);this.trim.receiveShadow=true;for(const q of[this.body,this.trim])q.layers.enable(1);this.glass=new THREE.Mesh(g.glass,GLASS);this.lights=new THREE.Mesh(g.light,CLIGHT);this.lights.layers.enable(1);this.bod.add(this.body,this.trim,this.glass,this.lights);this.root.rotation.order=this.bod.rotation.order='YXZ';
-    this.dum=new THREE.Mesh(dummyGeo(this.id%4),humanMat);this.dy=t.open?curve(t.top,.7)-.94:0;const oz=t.open?-.12:key==='pickup'||key==='suv'?-.1:-.22;this.seat=V3(.36,t.open?.99+this.dy:(t.roof[2][1]-.99+.0),oz);if(t.bike)this.seat.set(0,.74,-.3);this.dum.position.copy(this.seat);this.dum.visible=false;this.bod.add(this.dum);
+    this.dum=new THREE.Mesh(dummyGeo(t.bike?this.id%4:this.id%12),humanMat);this.dy=t.open?curve(t.top,.7)-.94:0;const oz=t.open?-.12:key==='pickup'||key==='suv'?-.1:-.22;this.seat=V3(.36,t.open?.99+this.dy:(t.roof[2][1]-.99+.0),oz);if(t.bike)this.seat.set(0,.74,-.3);this.dum.position.copy(this.seat);this.dum.visible=false;this.bod.add(this.dum);
     if(t.heli||t.panzer)Flug.extra(this);this.sync();scene.add(this.root);Cars.push(this);if(typeof applyCarSlot==='function')applyCarSlot(this)}
   get fx(){return Math.sin(this.yaw)}get fz(){return Math.cos(this.yaw)}
   get vf(){return this.vx*Math.sin(this.yaw)+this.vz*Math.cos(this.yaw)}
@@ -267,7 +267,7 @@ class Car{
 }
 // Motorrad: Vorderrad steigt bei Vollgas aus dem Stand und mit Nitro
 const I2=c=>c.nosOn?1.5:c.in.th>.9&&c.speed>4&&c.speed<17&&c.gear<3?.8:0;
-const _dg={};function dummyGeo(k){return _dg[k]||(_dg[k]=sitGeo(['civ0','civ7','civ11','civ10'][k]))}
+const _dg={};function dummyGeo(k){return _dg[k]||(_dg[k]=sitGeo('civ'+[0,7,11,10,1,6,3,8,5,12,4,14][k]%CIVS.length,-.10))}
 
 // ---------- Zusammenstöße ----------
 let onImpact=()=>{};
