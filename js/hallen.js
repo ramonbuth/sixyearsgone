@@ -1,6 +1,6 @@
 'use strict';
 // ---------- Offene Gebäude: einfach hineinlaufen, ohne Tür und ohne Ladezeit ----------
-const TAFEL=['DISCO TURBO','CASINO ROYAL','MIMOSA CENTER','KLINIK MIMOSA','LUKAS AUTOHAUS','STRANDCLUB SARAH','BOXHALLE','REBELLENLAGER','ZOO WILDHERZ','LUKA-LAND','WAFFEN','KLEIDUNG','SHOP','WERKSTATT','SONNENHANG','FEUERWEHR','HANGAR 1','BAR','ACHTERBAHN GLUTOFEN','FREIER FALL','WIKINGERSCHAUKEL','KARUSSELL'];
+const TAFEL=['DISCO TURBO','CASINO ROYAL','MIMOSA CENTER','KLINIK MIMOSA','LUKAS AUTOHAUS','STRANDCLUB SARAH','BOXHALLE','REBELLENLAGER','ZOO WILDHERZ','SARAHLANDIA','WAFFEN','KLEIDUNG','SHOP','WERKSTATT','SONNENHANG','FEUERWEHR','HANGAR 1','BAR','ACHTERBAHN GLUTOFEN','FREIER FALL','WIKINGERSCHAUKEL','KARUSSELL'];
 const TF=[['#1a0a2a','#ff4ad0'],['#4a0a14','#ffd23a'],['#0e2a4a','#8af0ff'],['#f4f6f8','#d8303a'],['#16181e','#ff3a3a'],['#0e4a52','#ffe08a'],['#3a1410','#ffb04a'],['#3a3424','#e8d8a0'],['#1c4a24','#ffe08a'],['#5a1050','#ffe23a'],['#2a1616','#ff6a5a'],['#1a2440','#ffd0f0'],['#10203a','#5ad0ff'],['#2a2a2c','#ffb040'],['#24402c','#fff0c8'],['#8a1414','#ffffff'],['#3a4232','#e8e4d0'],['#1c1030','#6af0ff'],['#4a0c0c','#ffb020'],['#10244a','#ffffff'],['#4a2a10','#ffe0a0'],['#5a1a4a','#ffe0f0']];
 const Hallen={L:[],P:[],mb:null,
   // Bauhelfer im Raster des Gebäudes: u quer, v nach vorn
