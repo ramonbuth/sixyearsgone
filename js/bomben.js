@@ -50,7 +50,7 @@ const Bomben={A:null,M:[],X:[],W:[],
     if(CAS.steigH(A.x,A.z)<-.4&&A.z>1350)Knaller.fontaene(A.x,A.z,3.4);else{Knaller.Q.push({x:A.x,z:A.z,r:q.k,t:1.1,n:-8});for(let k=0;k<5;k++){const a=k/5*TAU+rnd(.6),r=rnd(27,40);Knaller.Q.push({x:A.x+Math.cos(a)*r,z:A.z+Math.sin(a)*r,r:rnd(3.4,5),t:1.4+k*.25,n:0})}}},
   // Alles, was die Welle gerade erreicht
   druck(A,r0,R){if(!A.H){A.H=[];for(const h of CAS.HA){if(h.weg)continue;const d=dist2(h.cx,h.cz,A.x,A.z);if(d<78)A.H.push([d,h])}A.H.sort((a,b)=>a[0]-b[0]);A.H.length=Math.min(A.H.length,IS_TOUCH?34:60)}
-    while(A.H.length&&A.H[0][0]<R){const[,h]=A.H.shift();Knaller.H.push({h,x:lerp(h.cx,A.x,.4),y:3,z:lerp(h.cz,A.z,.4),t:0})}
+    while(A.H.length&&A.H[0][0]<R){const[d0,h]=A.H.shift();for(let k=0;k<(d0<30?6:d0<48?2:1);k++)Knaller.H.push({h,x:lerp(h.cx,A.x,.4)+rnd(-k,k)*3,y:3,z:lerp(h.cz,A.z,.4)+rnd(-k,k)*3,t:k*.12})}
     for(const a of G.actors.slice())if(a!==Player&&a.role&&a.alive&&a.onFoot&&!a.nf){const d=dist2(a.x,a.z,A.x,A.z);if(d>=r0&&d<R&&d<115){const f=clamp(1.3-d/110,.15,1);a.hurt(d<60?400:80*f,A.x,A.z,'player','boom');a.fall((a.x-A.x)/(d||1)*17*f,(a.z-A.z)/(d||1)*17*f,!a.alive);a.vy=10*f}}
     for(const c of Cars.slice())if(!c.netz&&!c.nf&&c!==Player.car){const d=dist2(c.x,c.z,A.x,A.z);if(d>=r0&&d<R&&d<125){const f=clamp(1.3-d/115,.15,1);c.touched=true;c.vx+=(c.x-A.x)/(d||1)*30*f;c.vz+=(c.z-A.z)/(d||1)*30*f;c.w=rnd(-5,5)*f;if(!c.t.heli){c.air=1;c.airT=0;c.jv=16*f}G.damageCar(c,d<55?130:55*f,'player')}}
     for(const p of World.props)if(!p.down){const d=dist2(p.x,p.z,A.x,A.z);if(d>=r0&&d<R&&d<95)breakProp(p,(p.x-A.x)/(d||1)*14,(p.z-A.z)/(d||1)*14)}

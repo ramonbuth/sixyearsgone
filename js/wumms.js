@@ -3,7 +3,7 @@
 Object.assign(CAS,{
   MK:['deco','tower','ribbon','shop','sign','plain','neon','roof','cputz','cklinker','csign'],
   stand(c){return this.MK.map(k=>[c[k].p.length/3,c[k].i.length])},
-  teile(c,a){const o=[];this.MK.forEach((k,i)=>{const n=c[k].p.length/3;if(n>a[i][0])o.push([c[k],a[i][0],n])});return o}});
+  teile(c,a){const o=[];this.MK.forEach((k,i)=>{const n=c[k].p.length/3;if(n>a[i][0])o.push([c[k],a[i][0],n,a[i][1],c[k].i.length])});return o}});
 
 const Wumms={L:[],B:[],ruine:new Map(),brand:[],mund:[],
   init(scene){this.scene=scene;const W=this;
@@ -22,7 +22,7 @@ const Wumms={L:[],B:[],ruine:new Map(),brand:[],mund:[],
     const bg=new THREE.BoxGeometry(1,1,1);{const p=bg.attributes.position;for(let k=0;k<p.count;k++)p.setXYZ(k,p.getX(k)*(1+.35*hs(p.getX(k),p.getY(k),p.getZ(k))),p.getY(k)*(1+.3*hs(p.getZ(k),p.getX(k),3)),p.getZ(k)*(1+.35*hs(p.getY(k),p.getZ(k),7)));bg.computeVertexNormals()}
     const bm=new THREE.MeshStandardMaterial({roughness:.95,envMapIntensity:.3});const ins=n=>{const e=new THREE.InstancedMesh(bg,bm,n);e.setColorAt(0,C(0xffffff));e.count=0;e.castShadow=true;e.receiveShadow=true;e.frustumCulled=false;scene.add(e);return e};this.bN=IS_TOUCH?110:220;this.sN=IS_TOUCH?700:1500;this.br=ins(this.bN);this.sc=ins(this.sN);this.scF=[...Array(this.sN).keys()].reverse();this.sc.count=this.sN;const nul=new THREE.Matrix4().makeScale(0,0,0);this.nul=nul;for(let k=0;k<this.sN;k++)this.sc.setMatrixAt(k,nul);
     // Häuser vorbereiten
-    for(const h of CAS.HA){h.v=(h.v||[]).filter(q=>q[0].o).map(([mb,a,b])=>[mb.o,a,b]);for(const q of h.v)q[0].hausTeil=1;h.o.haus=h;h.vol=h.A*(h.o.h||6);h.max=h.hp=h.typ===1?90:h.typ>3?1500:clamp(150+h.vol*.11,170,1500)}
+    for(const h of CAS.HA){h.v=(h.v||[]).filter(q=>q[0].o).map(([mb,a,b,i0,i1])=>[mb.o,a,b,i0,i1]);if(!CAS.bauOk){CAS.bauOk=1;CAS.BAU=(CAS.BAU||[]).map(v=>v.filter(q=>q[0].o).map(([mb,a,b,i0,i1])=>[mb.o,a,b,i0,i1]));for(const v of CAS.BAU)for(const q of v)q[0].hausTeil=1};for(const q of h.v)q[0].hausTeil=1;h.o.haus=h;h.vol=h.A*(h.o.h||6);h.max=h.hp=h.typ===1?90:h.typ>3?1500:clamp(150+h.vol*.11,170,1500)}
     for(const o of REG.meshes)for(const m of[...o.big,...o.small])if(!m.hausTeil){frei(m.geometry,'position');frei(m.geometry,'color')}for(const o of World.cityCk)for(const m of[...o.s,...o.b]){frei(m.geometry,'position');frei(m.geometry,'color')}
     // Einklinken
     const bo=Fx.boom;Fx.boom=function(x,y,z,s=W.gr||1){W.boom(x,y,z,s)};const up=Fx.update;Fx.update=function(dt){up.call(this,dt);W.bild(dt)};

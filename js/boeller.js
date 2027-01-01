@@ -135,7 +135,7 @@ const Knaller={L:[],H:[],Q:[],R:new Map(),F:[],cd:{},T:[],
       else{this.weg(i);this.bumm(o)}}
     this.kippen(dt);this.effekte(dt);this.qualme(dt);
     // Häuser fallen der Reihe nach
-    let fz=0;if(this.H.length)for(const h of Wumms.ruine.keys())if(!h.fertig)fz++;for(let i=0;i<this.H.length;i++){const q=this.H[i];if((q.t-=dt)>0||fz>=(IS_TOUCH?7:14))continue;fz++;this.H.splice(i--,1);const h=q.h;if(h.weg)continue;h.hp=0;h.mein=1;if(Netz.an)Netz.ruf('X',0,h.id,0,Math.round(q.x*10)/10,Math.round(q.y*10)/10,Math.round(q.z*10)/10);Wumms.risse(h,q.x,q.y,q.z,7);Wumms.einsturz(h,q.x,q.z)}
+    let fz=0;for(let i=0;i<this.H.length;i++){const q=this.H[i];if((q.t-=dt)>0||fz>=(IS_TOUCH?1:3))continue;fz++;this.H.splice(i--,1);const h=q.h;if(h.weg)continue;Bresche.haus(h,q.x,q.y,q.z)}
     // Krater, sobald der Schutt den Platz freigibt
     for(let i=this.Q.length-1;i>=0;i--){const q=this.Q[i];if((q.t-=dt)>0)continue;const vor=Krater.L.length,su=Krater.L.reduce((a,k)=>a+k.r,0);Krater.neu(q.x,Krater.g0(q.x,q.z),q.z,q.r);if(Krater.L.length>vor||Krater.L.reduce((a,k)=>a+k.r,0)>su||++q.n>8){this.Q.splice(i,1)}else q.t=.3}
     for(const[k,a]of this.R)if(!Krater.L.includes(k)||k.a>200){if(k.a>200&&Krater.L.includes(k)){a.m.position.y=-(k.a-200)*.12;continue}G.scene.remove(a.m);a.m.geometry.dispose();this.R.delete(k);this.sT=1}

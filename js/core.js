@@ -21,7 +21,9 @@ const $=id=>document.getElementById(id);
 // ---------- Mesh-Baukasten: sammelt Flächen und macht daraus ein einziges Mesh ----------
 // Wachsende Zahlenreihe mit festem Typ: braucht beim Bauen nur einen Bruchteil einer normalen Liste
 // Nach dem Hochladen zur Grafikkarte braucht das Spiel die Kopie im Arbeitsspeicher nicht mehr
-function frei(g,k){const t=g.attributes[k],b=t.isInterleavedBufferAttribute?t.data:t;b.onUpload(()=>{b.array=null})}
+function frei(g,k){const t=g.attributes[k],b=t.isInterleavedBufferAttribute?t.data:t;b.onUpload(()=>{const gl=G.renderer.getContext();b.T=b.array.constructor;b.buf=gl.getParameter(gl.ARRAY_BUFFER_BINDING);b.array=null})}
+// Löcher in Gebäuden (bresche.js)
+let BRESCHE=null;
 class Reihe{
   constructor(T,f=1){this.T=T;this.f=f;this.a=null;this.length=0}
   platz(k){const a=this.a,l=this.length;if(!a)this.a=new this.T(Math.max(96,k));else if(l+k>a.length){const b=new this.T(Math.max(l+k,Math.ceil(a.length*1.6)));b.set(l===a.length?a:a.subarray(0,l));this.a=b}}
@@ -67,7 +69,7 @@ class MB{
   // Sparsame Fassung für die großen Stadtteile: kleine Zahlen, danach wird die Bauliste geleert
   knapp(){const g=new THREE.BufferGeometry(),N=this.p.length/3;g.setAttribute('position',new THREE.BufferAttribute(this.p.a.slice(0,N*3),3));
     const n=new Int8Array(N*4),c=new Uint16Array(N*4),b=this.n.a,d=this.c.a;for(let k=0;k<N;k++){const q=k*4,w=k*3;n[q]=b[w]/258;n[q+1]=b[w+1]/258;n[q+2]=b[w+2]/258;c[q]=Math.min(65535,d[w]*2);c[q+1]=Math.min(65535,d[w+1]*2);c[q+2]=Math.min(65535,d[w+2]*2);c[q+3]=65535}
-    g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n,4),3,0,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(c,4),3,0,true));g.setAttribute('uv',new THREE.BufferAttribute(this.u.a.slice(0,N*2),2));this.index(g);g.computeBoundingSphere();this.leer();frei(g,'normal');frei(g,'uv');const x=g.index;x.onUpload(()=>{x.array=null});return g}
+    g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n,4),3,0,true));g.setAttribute('color',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(c,4),3,0,true));g.setAttribute('uv',new THREE.BufferAttribute(this.u.a.slice(0,N*2),2));this.index(g);g.computeBoundingSphere();this.leer();frei(g,'normal');frei(g,'uv');const x=g.index;x.onUpload(()=>{const gl=G.renderer.getContext();x.T=x.array.constructor;x.buf=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);x.array=null});return g}
 }
 const T=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V3(sx,sy,sz));
 
@@ -105,17 +107,17 @@ function rayStatic(x,y,z,dx,dy,dz,max,circ=false){let best=max;const steps=Math.
   for(let s=0;s<=steps*2;s++){const t=Math.min(max,s*CELL/2),px=x+dx*t,pz=z+dz*t;if(t-CELL>best)break;
     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=Grid.get((Math.floor(px/CELL)+a)*4096+Math.floor(pz/CELL)+b);if(!l)continue;
       for(const o of l){if(o.s===_stamp||!o.on)continue;o.s=_stamp;
-        if(o.t===2){const Q=o.P;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],ex=b[0]-a[0],ez=b[1]-a[1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=((a[0]-x)*ez-(a[1]-z)*ex)/D,u=((a[0]-x)*dz-(a[1]-z)*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const Y=y+dy*t;if(Y<o.h&&Y>o.y0)best=t}continue}
+        if(o.t===2){const Q=o.P;for(let i=0;i<Q.length;i++){const a=Q[i],b=Q[(i+1)%Q.length],ex=b[0]-a[0],ez=b[1]-a[1],D=dx*ez-dz*ex;if(Math.abs(D)<1e-9)continue;const t=((a[0]-x)*ez-(a[1]-z)*ex)/D,u=((a[0]-x)*dz-(a[1]-z)*dx)/D;if(t<0||t>=best||u<0||u>1)continue;const Y=y+dy*t;if(Y<o.h&&Y>o.y0&&!(BRESCHE&&BRESCHE.N&&BRESCHE.da(x+dx*t,Y,z+dz*t)))best=t}continue}
         if(o.t===0){let t0=0,t1=best;
           if(Math.abs(dx)<1e-7){if(x<o.x0||x>o.x1)continue}else{let a=(o.x0-x)/dx,b=(o.x1-x)/dx;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
           if(Math.abs(dz)<1e-7){if(z<o.z0||z>o.z1)continue}else{let a=(o.z0-z)/dz,b=(o.z1-z)/dz;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
           if(Math.abs(dy)<1e-7){if(y<o.y0||y>o.h)continue}else{let a=(o.y0-y)/dy,b=(o.h-y)/dy;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
-          if(t0<=t1&&t0<best)best=t0;
+          if(t0<=t1&&t0<best&&!(BRESCHE&&BRESCHE.N&&BRESCHE.da(x+dx*t0,y+dy*t0,z+dz*t0)))best=t0;
         }else if(circ){const ex=o.x-x,ez=o.z-z,L=dx*dx+dz*dz;if(L<1e-6)continue;const tt=(ex*dx+ez*dz)/L;if(tt<0||tt>best)continue;const d=Math.hypot(ex-dx*tt,ez-dz*tt);if(d<o.r&&y+dy*tt<o.h)best=Math.min(best,Math.max(0,tt-o.r))}}}}
   return best>=max?Infinity:best}
 let los=(ax,az,bx,bz,y=Player.y<-2.3?Player.y+1.4:1.4)=>{const d=dist2(ax,az,bx,bz);return d<.5||rayStatic(ax,y,az,(bx-ax)/d,0,(bz-az)/d,d)===Infinity};
 // Kreis aus Hindernissen schieben
-function pushOut(o,r){let hit=false;for(const s of near(o.x,o.z,r+.5)){if(s.y0>(o.y||0)+1.9||(o.y||0)<-2.6&&!(s.y0<-2.6))continue;
+function pushOut(o,r){let hit=false;const loch=BRESCHE&&BRESCHE.N&&BRESCHE.da(o.x,(o.y||0)+.9,o.z);for(const s of near(o.x,o.z,r+.5)){if(loch&&!s.prop)continue;if(s.y0>(o.y||0)+1.9||(o.y||0)<-2.6&&!(s.y0<-2.6))continue;
   if(s.t===2){if((o.y||0)>2.5&&s.haus&&s.haus.o===s&&typeof Haken!=='undefined'&&o.y>Haken.dachH(Haken.roof(s),o.x,o.z)-.35)continue;if((o.y||0)>s.h-.05||o.x<s.x0-r||o.x>s.x1+r||o.z<s.z0-r||o.z>s.z1+r)continue;const q=randPoly(s.P,o.x,o.z),d=q[4],i=polyIn(s.P,o.x,o.z);if(!i&&d>=r)continue;hit=true;if(i||d<1e-4){o.x=q[0]+q[2]*r;o.z=q[1]+q[3]*r}else{o.x=q[0]+(o.x-q[0])/d*r;o.z=q[1]+(o.z-q[1])/d*r}continue}
   if(s.t===0){if((o.y||0)>s.h-.05)continue;const cx=clamp(o.x,s.x0,s.x1),cz=clamp(o.z,s.z0,s.z1);let dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);
     if(d>=r)continue;hit=true;if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const a=[o.x-s.x0,s.x1-o.x,o.z-s.z0,s.z1-o.z],m=Math.min(...a);if(m===a[0])o.x=s.x0-r;else if(m===a[1])o.x=s.x1+r;else if(m===a[2])o.z=s.z0-r;else o.z=s.z1+r}
