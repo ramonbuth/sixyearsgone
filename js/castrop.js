@@ -147,8 +147,8 @@ CAS.bau=function(X,ck){const{inst}=X,M=World.mat,D=this.D,r=this.R;M.cputz=this.
           if(w<.12&&rh>2.6){c.plain.m=m;c.plain.box(-1,-.7,-.2,1,1.15,.75,col);c.plain.box(-.72,-.1,.74,.72,.95,.78,0xf0eeea);c.plain.box(-.62,0,.77,.62,.85,.79,0x26303a);c.plain.box(-1.15,1.15,-.9,1.15,1.28,.95,shade(dc,.85));c.plain.m=null}
           else{const al=Math.atan2(rh,b);c.plain.m=m.multiply(T(0,.06,0,al,0,0));c.plain.box(-.45,-.03,-.62,.45,.07,.62,0x6a6a6c);c.plain.box(-.37,.06,-.54,.37,.09,.54,0x1e2830);c.plain.m=null}}}
       if(r()<.35){const s=r()<.5?-1:1,A=Q((r()-.5)*a,s*b*.55,ey+rh*.45+.55);c.plain.add(new THREE.CylinderGeometry(.42,.42,.05,12),T(A[0],A[1],A[2],1.15,2.6,0),0xd8d8d4);c.plain.box(A[0]-.03,A[1]-.7,A[2]-.03,A[0]+.03,A[1],A[2]+.03,0x8a8a8a)}
-      top=ey+rh*.6}
-    else{const d=Math.min(2.7,Math.sqrt(h.A)*.15),I=innen(P,d);if(!I)top=flachdach();else{const rh=d*(alt?1.15:.95);for(let k=0;k<n;k++){const q3=(k+1)%n,a=P[k],b=P[q3],e=E[k],ov=e.an?0:over*.8,dr=ov*rh/d;const l=e.l;c.roof.quad([a[0]+e.nx*ov,ey-dr,a[1]+e.nz*ov],[b[0]+e.nx*ov,ey-dr,b[1]+e.nz*ov],[I[q3][0],ey+rh,I[q3][1]],[I[k][0],ey+rh,I[k][1]],dc,[0,0,l/4,Math.hypot(d,rh)/2.6])}flach(c.plain,I,ey+rh,shade(dc,.75));const cx=h.cx,cz=h.cz;if(polyIn(I,cx,cz))c.plain.box(cx-.4,ey+rh,cz-.4,cx+.4,ey+rh+1.3,cz+.4,0x8a5a48);top=ey+rh}}
+      h.gi=[cx,cz,ux,uz,b+over,rh*(1+over/b),ey-drop];top=ey+rh*.6}
+    else{const d=Math.min(2.7,Math.sqrt(h.A)*.15),I=innen(P,d);if(!I)top=flachdach();else{const rh=d*(alt?1.15:.95);for(let k=0;k<n;k++){const q3=(k+1)%n,a=P[k],b=P[q3],e=E[k],ov=e.an?0:over*.8,dr=ov*rh/d;const l=e.l;c.roof.quad([a[0]+e.nx*ov,ey-dr,a[1]+e.nz*ov],[b[0]+e.nx*ov,ey-dr,b[1]+e.nz*ov],[I[q3][0],ey+rh,I[q3][1]],[I[k][0],ey+rh,I[k][1]],dc,[0,0,l/4,Math.hypot(d,rh)/2.6])}flach(c.plain,I,ey+rh,shade(dc,.75));const cx=h.cx,cz=h.cz;if(polyIn(I,cx,cz))c.plain.box(cx-.4,ey+rh,cz-.4,cx+.4,ey+rh+1.3,cz+.4,0x8a5a48);h.wa=[d,rh,ey];top=ey+rh}}
     o.h=top;h.ey=ey;h.merk()}
   this.HA=HA;this.R=rng(4458);
   this.strassen(ck);this.erin(ck(...D.erin),...D.erin,X);this.gross(ck,X);this.markt(ck,X);this.moebel(ck,X,drin);this.karte(HA)};

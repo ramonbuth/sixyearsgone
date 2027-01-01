@@ -30,7 +30,7 @@ const Haken={S:null,cd:0,
   // Solange man oben steht, zählt das Haus nur bis zur Traufe. Sonst wäre die Dachschräge eine Wand.
   oben(){const r=Player.roof,o=r&&r.o||null;if(o===this.ob)return;const a=this.ob;if(a&&a.hv){a.h=a.hv;a.hv=0}this.ob=o;if(o){o.hv=o.h;o.h=this.traufe(o,o.hv)}},
   traufe(o,H){const h=o.haus,e=h&&h.typ<4&&h.fl&&h.typ!==1?.5+h.fl*3.05:H;return H-e<.8?Math.min(H,e+.02):e},
-dachH(r,x,z){const o=r.o,H=r.h,e=this.traufe(o,H);return H-e<.8?e+.05:e+.05+(H-e)*Math.min(1,randPoly(o.P,x,z)[4]/2.7)},
+dachH(r,x,z){const o=r.o,H=r.h,e=this.traufe(o,H),h=o.haus;if(h&&h.gi){const[cx,cz,ux,uz,b,rh,y]=h.gi;return Math.max(e+.05,y+rh*Math.max(0,1-Math.abs((z-cz)*ux-(x-cx)*uz)/b)+.04)}if(h&&h.wa)return Math.max(e+.05,h.wa[2]+h.wa[1]*Math.min(1,randPoly(o.P,x,z)[4]/h.wa[0])+.04);return H-e<.8?e+.05:e+.05+(H-e)*Math.min(1,randPoly(o.P,x,z)[4]/2.7)},
   los(){const P=Player;if(P.down>0||this.cd>G.time)return;const c=G.cam.position,d=V3(0,0,-1).transformDirection(G.cam.matrixWorld),l0=Math.hypot(P.x-c.x,P.y+1.4-c.y,P.z-c.z);let r=null;
     // Zielhilfe: erst die Mitte, dann rundherum
     for(const[a,b]of[[0,0],[0,.05],[.06,0],[-.06,0],[0,.11],[.09,.09],[-.09,.09],[0,.18],[.15,.05],[-.15,.05],[0,-.05]]){const e=d.clone().applyAxisAngle(V3(0,1,0),-a);e.y+=b;e.normalize();const t=rayStatic(c.x,c.y,c.z,e.x,e.y,e.z,85+l0,false);if(t<85+l0&&t>l0-.4){r=[c.x+e.x*t,c.y+e.y*t,c.z+e.z*t,e];break}}
