@@ -14,7 +14,7 @@ const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const _colCache={};
 const C=h=>_colCache[h]||(_colCache[h]=new THREE.Color(h));
-const shade=(h,f)=>{const c=C(h);return{r:c.r*f,g:c.g*f,b:c.b*f}};
+const shade=(h,f)=>{const c=h!==null&&typeof h==="object"?h:C(h);return{r:c.r*f,g:c.g*f,b:c.b*f}};
 const fmt=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const $=id=>document.getElementById(id);
 

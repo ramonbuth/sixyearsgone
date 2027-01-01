@@ -26,7 +26,7 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     const fl=(c?1:0)|(P.schuss&&(Input.aim||Input.fire||P.cd>-.9)&&!c?2:0)|(P.air?4:0)|(!P.alive?8:0)|(P.roll>0?16:0)|(P.gl?32:0)|(!P.schuss&&P.cd>-2.2?64:0)|(P.down>.3?128:0)|(film?256:0)|(Mission.cur?512:0)|(G.state==='menu'||G.state==='panel'||G.state==='map'?1024:0)|(P.dk>.5?2048:0);
     const o={n:this.name,k:this.kind,f:this.farbe,t:Math.round(performance.timeOrigin+performance.now()),p:[r(P.x),r(P.y),r(P.z),r(P.yaw),r(P.va||0),fl,Math.round(P.hp),WLIST.indexOf(P.weapon),r(G.aiming?-G.camPitch+.1:0),this.sn,P.punch>0?1+P.combo:0],i:ins,v:this.pvp?1:0,o:this.ko,h:[r(G.hour),Gfx.rain>.5?1:0],e:this.ev,m:c&&c.netz?c.netz.peer:0};
     const w=this.mein;o.c=w?[w.id,w.key,w.col,r(w.x),r(w.y),r(w.z),Math.round(w.yaw*1000)/1000,r(w.vx),r(w.vz),r(w.steer),(w===c?1:0)|(w.brake?2:0)|(w.nosOn?4:0)|(w.siren?8:0)|(w.dead?16:0)|(w.lightsOn?32:0),r(w.pitch),r(w.roll+(w.ln||0)),w.look.stripe,w.look.rim,w.look.glow,w.look.kit||0]:null;
-    const t=Gangs.at(P.x,P.z);o.r=t&&t.k>0?[t.id,Math.round(t.k)]:null;o.g=this.lauf||null;{const q=Liga.paket();if(q){o.fb=q;this.sT=Math.min(this.sT,.07)}else o.fb=null}o.x=this.ruft||null;o.ver=Neu.v;{const w=Welt.paket(),R0=this.room.L,um=!R0||[...R0.values()].some(p=>p.um&&!p.offen);if(w&&!um&&w===this.wL)o.w=null;else o.w=w;this.wL=w}
+    const t=Gangs.at(P.x,P.z);o.r=t&&t.k>0?[t.id,Math.round(t.k)]:null;o.g=this.lauf||null;{const q=Liga.paket();if(q){o.fb=q;this.sT=Math.min(this.sT,.07)}else o.fb=null}o.x=this.ruft||null;o.bh=Bau.paket();o.ver=Neu.v;{const w=Welt.paket(),R0=this.room.L,um=!R0||[...R0.values()].some(p=>p.um&&!p.offen);if(w&&!um&&w===this.wL)o.w=null;else o.w=w;this.wL=w}
     this.room.presence(o).catch(()=>{})},
   // ---------- Empfangen ----------
   ein(q){const d=q.presence;if(!d||!Array.isArray(d.p)||!this.an)return;let g=this.P.get(q.peer);const now=performance.timeOrigin+performance.now();
@@ -37,7 +37,7 @@ const Netz={an:false,room:null,me:'',P:new Map(),ev:[],en:0,pvp:Store.get('nPvp'
     const c=Array.isArray(d.c)&&CT[d.c[1]]&&d.c[1]!=='base'?d.c:null;if(c&&g.bann!==c[0]){a.c={id:zahl(c[0],0,1e9),x:zahl(c[3],-4200,4200),y:zahl(c[4],-60,400),z:zahl(c[5],-4200,4200),yaw:zahl(c[6],-50,50),vx:zahl(c[7],-120,120),vz:zahl(c[8],-120,120),st:zahl(c[9],-1,1),fl:zahl(c[10],0,255)|0,pi:zahl(c[11],-1.2,1.2),ro:zahl(c[12],-1.2,1.2)};g.cd=[a.c.id,String(c[1]),zahl(c[2],0,0xffffff,0x888888)|0,[c[13],c[14],c[15],c[16]||null].map(v=>typeof v==='number'&&isFinite(v)?v:null)]}else{g.cd=null;if(!c)g.bann=null}
     const S=g.S;while(S.length&&S[S.length-1].t>=a.t)S.pop();S.push(a);if(S.length>14)S.shift();
     if(Array.isArray(d.e))for(const e of d.e){if(!Array.isArray(e))continue;const k=zahl(e[0],0,1e9);if(k<=g.last)continue;g.last=k;if(!e[2]||e[2]===this.me)this.tat(g,e)}
-    Welt.ein(g,d.w);if(Neu.v&&d.ver>Neu.v&&!Neu.da&&!(Neu.nT>G.now)){Neu.nT=G.now+20;Neu.schau()}
+    Welt.ein(g,d.w);if(d.bh)Bau.empfang(g,d.bh);if(Neu.v&&d.ver>Neu.v&&!Neu.da&&!(Neu.nT>G.now)){Neu.nT=G.now+20;Neu.schau()}
     if(g.neu){g.neu=0;HUD.toast(g.name,'ist in der Stadt','good');Snd.play('check')}},
   tat(g,e){Welt.tat(g,e);const P=Player,a=e[3];switch(e[1]){
     case'h':if(this.pvp&&g.pvp&&P.alive&&G.state==='play'&&!G.inside===!g.ins){this.von=[g.peer,G.now];const w=e[4]?1:.62;G.hurtPlayer(zahl(a,0,60)*w,g.x,g.z,e[4]?'crash':'gun');if(!P.alive)this.ruf('k',g.peer)}break;
